@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Checkout — Royal Roz Studios{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <p class="label">Almost There</p>
+  <h1 class="heading">Secure <em>Checkout</em></h1>
+</div>
+
+<section class="section">
+  <div class="section__inner">
+    <div class="checkout-layout">
+      <!-- Form -->
+      <div>
+        <form action="/checkout" method="POST" id="checkout-form">
+          <div class="admin-panel">
+            <h3>Delivery Information</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+              <div class="form-field">
+                <label>Full Name *</label>
+                <input type="text" name="name" required placeholder="Your name">
+              </div>
+              <div class="form-field">
+                <label>Email *</label>
+                <input type="email" name="email" required placeholder="your@email.com">
+              </div>
+              <div class="form-field">
+                <label>Phone *</label>
+                <input type="text" name="phone" required placeholder="+91 00000 00000">
+              </div>
+              <div class="form-field">
+                <label>City *</label>
+                <input type="text" name="city" required placeholder="City">
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Address *</label>
+              <input type="text" name="address" required placeholder="House/Flat No, Street, Area">
+            </div>
+            <div class="form-field">
+              <label>Pincode *</label>
+              <input type="text" name="pincode" required placeholder="500001" style="max-width:200px;">
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <h3>Payment Method</h3>
+            <div class="payment-options">
+              <label class="payment-option active" id="pay-cod">
+                <input type="radio" name="payment_method" value="cod" checked onchange="setPayment(this)">
+                <i class="fas fa-money-bill-wave"></i>
+                <div>
+                  <div style="color:#fff;font-weight:600;">Cash on Delivery</div>
+                  <div style="font-size:12px;color:var(--muted);">Pay when you receive your order</div>
+                </div>
+              </label>
+              <label class="payment-option" id="pay-upi">
+                <input type="radio" name="payment_method" value="upi" onchange="setPayment(this)">
+                <i class="fas fa-qrcode"></i>
+                <div>
+                  <div style="color:#fff;font-weight:600;">UPI / QR Code</div>
+                  <div style="font-size:12px;color:var(--muted);">Pay via any UPI app</div>
+                </div>
+              </label>
+              <label class="payment-option" id="pay-bank">
+                <input type="radio" name="payment_method" value="bank_transfer" onchange="setPayment(this)">
+                <i class="fas fa-university"></i>
+                <div>
+                  <div style="color:#fff;font-weight:600;">Bank Transfer</div>
+                  <div style="font-size:12px;color:var(--muted);">NEFT / IMPS transfer</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="form-submit">
+            <i class="fas fa-check-circle" style="margin-right:8px;"></i>Place Order
+          </button>
+        </form>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="cart-summary">
+        <h3>Order Summary</h3>
+        {% for item in items %}
+        <div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div style="width:52px;height:52px;border-radius:6px;background:var(--bg) url('{{ item.image }}') center/cover;flex-shrink:0;position:relative;">
+            <span style="position:absolute;top:-6px;right:-6px;background:var(--gold);color:#0c0c0e;width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;">{{ item.qty }}</span>
+          </div>
+          <div style="flex:1;font-size:13px;">
+            <div style="color:var(--text);">{{ item.name }}</div>
+          </div>
+          <div style="color:var(--gold);font-weight:600;font-size:14px;">₹{{ '{:,.0f}'.format(item.line_total) }}</div>
+        </div>
+        {% endfor %}
+        <div class="summary-row" style="margin-top:16px;"><span>Subtotal</span><span>₹{{ '{:,.0f}'.format(subtotal) }}</span></div>
+        <div class="summary-row"><span>Shipping</span><span>{% if shipping == 0 %}<span style="color:#22c55e;">Free</span>{% else %}₹{{ shipping }}{% endif %}</span></div>
+        <div class="summary-row summary-total"><span>Total</span><span>₹{{ '{:,.0f}'.format(total) }}</span></div>
+        <div style="margin-top:16px;padding:12px;background:var(--gold-dim);border-radius:6px;font-size:12px;color:var(--muted);">
+          <i class="fas fa-shield-alt" style="color:var(--gold);margin-right:6px;"></i>
+          100% secure checkout. Your data is protected.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function setPayment(el) {
+  document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+  el.closest('.payment-option').classList.add('active');
+}
+</script>
+{% endblock %}

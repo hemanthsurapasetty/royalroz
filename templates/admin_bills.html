@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Bills — Royal Roz Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand"><div class="wordmark"><span>ROYAL ROZ</span></div><div class="tag">Admin Panel</div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-group-label">Main</div>
+      <a href="/admin" class="sidebar-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="/admin/messages" class="sidebar-link"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="/admin/bookings" class="sidebar-link"><i class="fas fa-calendar"></i> Bookings</a>
+      <a href="/admin/orders" class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <div class="sidebar-group-label">Content</div>
+      <a href="/admin/gallery" class="sidebar-link"><i class="fas fa-images"></i> Gallery</a>
+      <div class="sidebar-group-label">People</div>
+      <a href="/admin/users" class="sidebar-link"><i class="fas fa-users"></i> Users</a>
+      <a href="/admin/staff" class="sidebar-link"><i class="fas fa-id-badge"></i> Staff</a>
+      <div class="sidebar-group-label">Billing</div>
+      <a href="/admin/billing-items" class="sidebar-link"><i class="fas fa-tags"></i> Billing Items</a>
+      <a href="/admin/bills" class="sidebar-link active"><i class="fas fa-receipt"></i> All Bills</a>
+      <div class="sidebar-group-label">System</div>
+      <a href="/" class="sidebar-link"><i class="fas fa-globe"></i> View Website</a>
+    </nav>
+    <div class="sidebar-footer"><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>All <span>Bills</span></h1>
+      <div style="display:flex;gap:10px;">
+        <a href="/staff/billing" class="btn btn--gold" style="font-size:12px;"><i class="fas fa-plus" style="margin-right:6px;"></i>New Bill</a>
+        <div class="admin-badge"><div class="admin-avatar">A</div>Administrator</div>
+      </div>
+    </div>
+
+    <!-- Revenue summary -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+      <div class="admin-card">
+        <div class="admin-card__icon green"><i class="fas fa-receipt"></i></div>
+        <div><div class="admin-card__num">{{ bills|length }}</div><div class="admin-card__label">Total Bills</div></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card__icon gold"><i class="fas fa-rupee-sign"></i></div>
+        <div><div class="admin-card__num">₹{{ '{:,.0f}'.format(total_revenue) }}</div><div class="admin-card__label">Total Revenue</div></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card__icon blue"><i class="fas fa-calendar-day"></i></div>
+        <div>
+          <div class="admin-card__num">{{ bills|selectattr('created_at')|list|length }}</div>
+          <div class="admin-card__label">Bills This Month</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="admin-panel" style="padding:14px 20px;margin-bottom:16px;">
+      <input type="text" id="search" placeholder="Search bills by customer name, bill number..." oninput="filterBills(this.value)"
+        style="width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;outline:none;">
+    </div>
+
+    <div class="admin-panel">
+      <h3>All Bills <span>{{ bills|length }} total</span></h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Bill #</th><th>Customer</th><th>Phone</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Payment</th><th>By</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% if bills %}
+          {% for b in bills %}
+          <tr class="bill-row">
+            <td style="color:var(--gold);font-weight:600;">{{ b.bill_number }}</td>
+            <td class="name">{{ b.customer_name }}</td>
+            <td style="font-size:12px;">{{ b.customer_phone or '—' }}</td>
+            <td>₹{{ '{:,.0f}'.format(b.subtotal) }}</td>
+            <td style="color:#22c55e;">{% if b.discount %}−₹{{ '{:,.0f}'.format(b.discount) }}{% else %}—{% endif %}</td>
+            <td style="color:var(--gold);font-weight:700;">₹{{ '{:,.0f}'.format(b.total) }}</td>
+            <td><span class="badge badge--new">{{ b.payment_method|title }}</span></td>
+            <td style="font-size:11px;color:var(--muted);">{{ b.created_by or '—' }}</td>
+            <td style="font-size:12px;">{{ b.created_at[:16] if b.created_at else '—' }}</td>
+            <td>
+              <a href="/staff/billing/bill/{{ b.id }}" class="btn btn--ghost" style="font-size:11px;padding:5px 12px;">
+                <i class="fas fa-eye"></i>
+              </a>
+              {% if b.customer_phone %}
+              <a href="/staff/billing/bill/{{ b.id }}/whatsapp" target="_blank"
+                style="display:inline-flex;align-items:center;gap:4px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.3);color:#25d366;padding:5px 10px;border-radius:4px;font-size:11px;font-weight:600;margin-left:4px;">
+                <i class="fab fa-whatsapp"></i>
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="10" style="text-align:center;padding:32px;color:var(--muted);">No bills yet. <a href="/staff/billing" style="color:var(--gold);">Create one →</a></td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script>
+function filterBills(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('.bill-row').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

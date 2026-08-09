@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Royal Roz Studios</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="wordmark"><span>ROYAL ROZ</span></div>
+      <div class="tag">Admin Panel</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-group-label">Main</div>
+      <a href="/admin" class="sidebar-link active"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="/admin/messages" class="sidebar-link"><i class="fas fa-envelope"></i> Messages
+        {% if stats.new_messages > 0 %}<span style="margin-left:auto;background:var(--gold);color:#0c0c0e;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:800;">{{ stats.new_messages }}</span>{% endif %}
+      </a>
+      <a href="/admin/bookings" class="sidebar-link"><i class="fas fa-calendar"></i> Bookings
+        {% if stats.pending_bookings > 0 %}<span style="margin-left:auto;background:rgba(59,130,246,.2);color:#60a5fa;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:800;">{{ stats.pending_bookings }}</span>{% endif %}
+      </a>
+      <a href="/admin/orders" class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders
+        {% if stats.pending_orders > 0 %}<span style="margin-left:auto;background:rgba(239,68,68,.15);color:#f87171;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:800;">{{ stats.pending_orders }}</span>{% endif %}
+      </a>
+      <div class="sidebar-group-label">Content</div>
+      <a href="/admin/gallery" class="sidebar-link"><i class="fas fa-images"></i> Gallery</a>
+      <a href="/services" class="sidebar-link"><i class="fas fa-camera"></i> Services</a>
+      <a href="/products" class="sidebar-link"><i class="fas fa-box"></i> Products</a>
+      <div class="sidebar-group-label">People</div>
+      <a href="/admin/users" class="sidebar-link"><i class="fas fa-users"></i> Users</a>
+      <a href="/admin/staff" class="sidebar-link"><i class="fas fa-id-badge"></i> Staff</a>
+      <div class="sidebar-group-label">Billing</div>
+      <a href="/admin/billing-items" class="sidebar-link"><i class="fas fa-tags"></i> Billing Items</a>
+      <a href="/admin/bills" class="sidebar-link"><i class="fas fa-receipt"></i> All Bills</a>
+      <a href="/staff/billing" class="sidebar-link"><i class="fas fa-plus-circle"></i> Create Bill</a>
+      <div class="sidebar-group-label">System</div>
+      <a href="/" class="sidebar-link"><i class="fas fa-globe"></i> View Website</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Admin <span>Dashboard</span></h1>
+      <div class="admin-badge">
+        <div class="admin-avatar">A</div>
+        Administrator
+      </div>
+    </div>
+
+    <!-- Primary Stats -->
+    <div class="admin-cards">
+      <div class="admin-card">
+        <div class="admin-card__icon gold"><i class="fas fa-envelope"></i></div>
+        <div><div class="admin-card__num">{{ stats.messages }}</div><div class="admin-card__label">Total Messages</div></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card__icon blue"><i class="fas fa-calendar-check"></i></div>
+        <div><div class="admin-card__num">{{ stats.bookings }}</div><div class="admin-card__label">Total Bookings</div></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card__icon green"><i class="fas fa-shopping-bag"></i></div>
+        <div><div class="admin-card__num">{{ stats.orders }}</div><div class="admin-card__label">Total Orders</div></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card__icon red"><i class="fas fa-rupee-sign"></i></div>
+        <div><div class="admin-card__num">₹{{ '{:,.0f}'.format(stats.revenue) }}</div><div class="admin-card__label">Order Revenue</div></div>
+      </div>
+    </div>
+
+    <!-- Secondary Stats -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+      <div class="admin-card" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:10px;width:100%;">
+          <div class="admin-card__icon blue" style="width:36px;height:36px;font-size:14px;flex-shrink:0;"><i class="fas fa-users"></i></div>
+          <div><div class="admin-card__num" style="font-size:20px;">{{ stats.users }}</div><div class="admin-card__label">Registered Users</div></div>
+        </div>
+        <a href="/admin/users" style="font-size:11px;color:var(--gold);margin-top:4px;">Manage →</a>
+      </div>
+      <div class="admin-card" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:10px;width:100%;">
+          <div class="admin-card__icon gold" style="width:36px;height:36px;font-size:14px;flex-shrink:0;"><i class="fas fa-id-badge"></i></div>
+          <div><div class="admin-card__num" style="font-size:20px;">{{ stats.staff }}</div><div class="admin-card__label">Staff Members</div></div>
+        </div>
+        <a href="/admin/staff" style="font-size:11px;color:var(--gold);margin-top:4px;">Manage →</a>
+      </div>
+      <div class="admin-card" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:10px;width:100%;">
+          <div class="admin-card__icon green" style="width:36px;height:36px;font-size:14px;flex-shrink:0;"><i class="fas fa-receipt"></i></div>
+          <div><div class="admin-card__num" style="font-size:20px;">₹{{ '{:,.0f}'.format(stats.bills_revenue) }}</div><div class="admin-card__label">Studio Billing Revenue</div></div>
+        </div>
+        <a href="/admin/bills" style="font-size:11px;color:var(--gold);margin-top:4px;">View Bills →</a>
+      </div>
+      <div class="admin-card" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:10px;width:100%;">
+          <div class="admin-card__icon red" style="width:36px;height:36px;font-size:14px;flex-shrink:0;"><i class="fas fa-chart-line"></i></div>
+          <div><div class="admin-card__num" style="font-size:20px;">₹{{ '{:,.0f}'.format(stats.revenue + stats.bills_revenue) }}</div><div class="admin-card__label">Total Revenue</div></div>
+        </div>
+        <span style="font-size:11px;color:var(--muted);margin-top:4px;">Orders + Billing</span>
+      </div>
+    </div>
+
+    <!-- Tables Row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="admin-panel">
+        <h3>Recent Bookings <span>{{ stats.pending_bookings }} pending</span></h3>
+        <table class="data-table">
+          <thead><tr><th>Client</th><th>Service</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            {% if recent_bookings %}
+            {% for b in recent_bookings %}
+            <tr>
+              <td class="name">{{ b.name }}</td>
+              <td>{{ b.service|capitalize }} – {{ b.package_name }}</td>
+              <td>{{ b.event_date }}</td>
+              <td>
+                <span class="badge badge--{% if b.status=='confirmed' %}new{% elif b.status=='pending' %}gold{% else %}new{% endif %}">
+                  {{ b.status|capitalize }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);">No bookings yet</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+        <a href="/admin/bookings" style="display:block;text-align:center;margin-top:12px;font-size:12px;color:var(--gold);">View all bookings →</a>
+      </div>
+
+      <div class="admin-panel">
+        <h3>Recent Orders <span>{{ stats.pending_orders }} pending</span></h3>
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% if recent_orders %}
+            {% for o in recent_orders %}
+            <tr>
+              <td>#{{ o.id }}</td>
+              <td class="name">{{ o.name }}</td>
+              <td style="color:var(--gold);">₹{{ '{:,.0f}'.format(o.total) }}</td>
+              <td><span class="badge badge--{% if o.status=='delivered' %}new{% else %}gold{% endif %}">{{ o.status|capitalize }}</span></td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);">No orders yet</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+        <a href="/admin/orders" style="display:block;text-align:center;margin-top:12px;font-size:12px;color:var(--gold);">View all orders →</a>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="admin-panel" style="margin-top:20px;">
+      <h3>Quick Actions</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/staff/billing" class="btn btn--gold"><i class="fas fa-receipt" style="margin-right:8px;"></i>Create Bill</a>
+        <a href="/admin/staff/add" class="btn btn--outline"><i class="fas fa-user-plus" style="margin-right:8px;"></i>Add Staff</a>
+        <a href="/admin/billing-items" class="btn btn--outline"><i class="fas fa-tags" style="margin-right:8px;"></i>Manage Items</a>
+        <a href="/admin/gallery" class="btn btn--outline"><i class="fas fa-images" style="margin-right:8px;"></i>Gallery</a>
+        <a href="/staff/billing/history" class="btn btn--outline"><i class="fas fa-history" style="margin-right:8px;"></i>Bill History</a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

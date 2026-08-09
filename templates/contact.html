@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — Royal Roz Studios{% endblock %}
+{% block content %}
+
+<div class="contact-wrap">
+  <div class="contact-inner">
+
+    <!-- LEFT: INFO -->
+    <div class="contact-info">
+      <p class="label">Get In Touch</p>
+      <h2 class="heading">Let's Create<br><em>Memories Together</em></h2>
+      <p class="sub-text">Have a project in mind? We'd love to hear about it. Drop us a message and we'll respond within 24 hours.</p>
+
+      <div class="contact-detail">
+        <div class="contact-detail__icon"><i class="fas fa-map-marker-alt"></i></div>
+        <div>
+          <div class="contact-detail__label">Studio Address</div>
+          <div class="contact-detail__val">L.B.S Road, Annamaih District<br>Pileru, Andhra Pradesh, India</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail__icon"><i class="fas fa-phone"></i></div>
+        <div>
+          <div class="contact-detail__label">Phone</div>
+          <div class="contact-detail__val">+91 90105 09505</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail__icon"><i class="fas fa-envelope"></i></div>
+        <div>
+          <div class="contact-detail__label">Email</div>
+          <div class="contact-detail__val">info@royalroz.com</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail__icon"><i class="fas fa-clock"></i></div>
+        <div>
+          <div class="contact-detail__label">Working Hours</div>
+          <div class="contact-detail__val">Mon–Sat: 9:00 AM – 7:00 PM<br>Sunday: By appointment only</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: FORM -->
+    <div class="contact-form">
+      <h3>Send a Message</h3>
+      <p class="sub-text">Fill out the form below and we'll get back to you shortly.</p>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div id="flash-msg" class="flash">
+            <i class="fas fa-check-circle" style="margin-right:8px;"></i>{{ messages[0] }}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form action="/contact" method="POST" onsubmit="return validateForm()" novalidate>
+        <div class="form-field">
+          <label>Full Name *</label>
+          <input type="text" name="name" placeholder="Your full name" required>
+        </div>
+        <div class="form-field">
+          <label>Email Address *</label>
+          <input type="email" name="email" placeholder="your@email.com" required>
+        </div>
+        <div class="form-field">
+          <label>Phone Number</label>
+          <input type="text" name="phone" placeholder="+91 00000 00000">
+        </div>
+        <div class="form-field">
+          <label>Message *</label>
+          <textarea name="message" placeholder="Tell us about your project or inquiry..." required></textarea>
+        </div>
+        <button type="submit" class="form-submit">
+          <i class="fas fa-paper-plane" style="margin-right:8px;"></i>Send Message
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<div id="popup" class="popup"></div>
+{% endblock %}

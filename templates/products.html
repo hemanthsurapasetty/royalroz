@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Photo Products — Royal Roz Studios{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <p class="label">Our Products</p>
+  <h1 class="heading">Photo <em>Products</em></h1>
+  <p class="sub-text">Premium quality products to display and preserve your most treasured memories.</p>
+</div>
+
+<section class="section">
+  <div class="section__inner">
+    <div class="card-grid" style="grid-template-columns:repeat(3,1fr);">
+      {% for p in products %}
+      <div class="product-item">
+        <div class="product-item__img" style="background-image:url('{{ p.image }}');"></div>
+        <div class="product-item__body">
+          <div class="product-item__name">{{ p.name }}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <div class="product-item__price">₹{{ '{:,.0f}'.format(p.price) }}</div>
+            {% if p.original_price %}
+            <div style="font-size:13px;color:var(--muted);text-decoration:line-through;">₹{{ '{:,.0f}'.format(p.original_price) }}</div>
+            {% endif %}
+          </div>
+          <div class="product-item__desc">{{ p.desc[:70] }}...</div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <a href="/products/{{ p.id }}" class="btn btn--ghost" style="flex:1;justify-content:center;font-size:12px;">Details</a>
+            <form action="/cart/add/{{ p.id }}" method="POST" style="flex:1;">
+              <input type="hidden" name="qty" value="1">
+              <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center;font-size:12px;">
+                <i class="fas fa-shopping-bag" style="margin-right:4px;"></i>Add to Cart
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

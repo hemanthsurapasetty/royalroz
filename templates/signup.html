@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up — Royal Roz Studios</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-visual" style="background-image:url('/static/portraits.jpg');">
+    <div class="login-visual__content">
+      <h2>Join <em>Royal Roz</em><br>Studios</h2>
+      <p>Create your account and start booking beautiful photography sessions.</p>
+    </div>
+  </div>
+  <div class="login-form-panel" style="overflow-y:auto;">
+    <div class="login-brand">
+      <div class="wordmark"><span>ROYAL ROZ</span> STUDIOS</div>
+      <div class="tagline">Freeze the moments in one click</div>
+    </div>
+    <h2>Create Account</h2>
+    <p class="sub">Join us to book sessions and track your orders.</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+          <i class="fas fa-exclamation-circle"></i> {{ messages[0] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Google Sign-In -->
+    <a href="/auth/google" class="social-login-btn" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:12px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;font-weight:500;margin-bottom:20px;transition:border-color .2s;text-decoration:none;">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.909-2.259c-.806.54-1.837.86-3.047.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+      Continue with Google
+    </a>
+
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+      <span style="font-size:12px;color:var(--muted);">or sign up with email</span>
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+    </div>
+
+    <form action="/signup" method="POST">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Full Name *</label>
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" name="name" placeholder="Your full name" required>
+          </div>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Phone</label>
+          <div class="input-group">
+            <i class="fas fa-phone"></i>
+            <input type="text" name="phone" placeholder="+91 00000 00000">
+          </div>
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:16px;">
+        <label>Email Address *</label>
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" name="email" placeholder="your@email.com" required>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Password *</label>
+          <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="password" placeholder="Min. 6 characters" required id="pw1">
+          </div>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Confirm Password *</label>
+          <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="confirm_password" placeholder="Repeat password" required id="pw2">
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:16px;margin-bottom:24px;font-size:12px;color:var(--muted);">
+        <input type="checkbox" required style="margin-right:6px;">
+        I agree to the <a href="/contact" style="color:var(--gold);">Terms & Conditions</a>
+      </div>
+      <button type="submit" class="form-submit">
+        <i class="fas fa-user-plus" style="margin-right:8px;"></i>Create Account
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--muted);">
+      Already have an account? <a href="/user/login" style="color:var(--gold);">Sign In</a>
+    </div>
+    <div class="login-back">
+      <a href="/"><i class="fas fa-arrow-left" style="margin-right:6px;"></i>Back to Website</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

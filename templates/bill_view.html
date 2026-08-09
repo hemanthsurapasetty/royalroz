@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bill {{ bill.bill_number }} — Royal Roz Studios</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+@media print {
+  .no-print { display:none!important; }
+  .admin-layout { display:block!important; }
+  .admin-sidebar { display:none!important; }
+  .admin-main { margin:0!important; padding:20px!important; }
+  .receipt-card { border:none!important; box-shadow:none!important; }
+  body { background:#fff!important; color:#000!important; }
+  * { color-adjust:exact; -webkit-print-color-adjust:exact; }
+}
+.receipt-card {
+  max-width:520px; margin:0 auto;
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:12px; overflow:hidden;
+}
+.receipt-header { background:linear-gradient(135deg,#0c0c0e,#1a1a1e); padding:28px; text-align:center; border-bottom:1px solid var(--border); }
+.receipt-body { padding:28px; }
+.receipt-row { display:flex; justify-content:space-between; padding:8px 0; font-size:13px; border-bottom:1px solid rgba(255,255,255,.04); }
+.receipt-row:last-child { border-bottom:none; }
+.receipt-total { display:flex; justify-content:space-between; padding:14px 0; font-size:18px; font-weight:700; border-top:2px solid var(--gold); margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="no-print">{% include '_staff_sidebar.html' %}</div>
+  <main class="admin-main">
+    <div class="admin-topbar no-print">
+      <h1>Bill <span>Receipt</span></h1>
+      <div style="display:flex;gap:10px;">
+        <button onclick="window.print()" class="btn btn--outline" style="font-size:12px;">
+          <i class="fas fa-print" style="margin-right:6px;"></i>Print
+        </button>
+        <a href="/staff/billing/bill/{{ bill.id }}/pdf"
+          style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.4);color:var(--gold);padding:8px 18px;border-radius:4px;font-size:12px;font-weight:600;">
+          <i class="fas fa-file-pdf"></i> Download PDF
+        </a>
+        {% if bill.customer_phone %}
+        <a href="/staff/billing/bill/{{ bill.id }}/whatsapp" target="_blank"
+          style="display:inline-flex;align-items:center;gap:6px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.3);color:#25d366;padding:8px 18px;border-radius:4px;font-size:12px;font-weight:600;">
+          <i class="fab fa-whatsapp"></i> Send via WhatsApp
+        </a>
+        {% endif %}
+        <a href="/staff/billing" class="btn btn--gold" style="font-size:12px;">
+          <i class="fas fa-plus" style="margin-right:6px;"></i>New Bill
+        </a>
+      </div>
+    </div>
+
+    <div class="receipt-card">
+      <div class="receipt-header">
+        <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#fff;margin-bottom:2px;">
+          <span style="color:var(--gold);">ROYAL ROZ</span> STUDIOS
+        </div>
+        <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.5);margin-bottom:16px;">
+          L.B.S Road, Pileru, Andhra Pradesh | +91 90105 09505
+        </div>
+        <div style="display:inline-block;background:var(--gold);color:#0c0c0e;padding:4px 16px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;">
+          RECEIPT
+        </div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;">
+          <div style="font-size:11px;color:rgba(255,255,255,.5);">Bill No</div>
+          <div style="font-size:11px;color:#fff;text-align:right;font-weight:600;">{{ bill.bill_number }}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.5);">Date</div>
+          <div style="font-size:11px;color:#fff;text-align:right;">{{ bill.created_at[:16] }}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.5);">Customer</div>
+          <div style="font-size:11px;color:#fff;text-align:right;font-weight:600;">{{ bill.customer_name }}</div>
+          {% if bill.customer_phone %}
+          <div style="font-size:11px;color:rgba(255,255,255,.5);">Phone</div>
+          <div style="font-size:11px;color:#fff;text-align:right;">{{ bill.customer_phone }}</div>
+          {% endif %}
+          <div style="font-size:11px;color:rgba(255,255,255,.5);">Payment</div>
+          <div style="font-size:11px;color:var(--gold);text-align:right;font-weight:600;">{{ bill.payment_method|title }}</div>
+        </div>
+      </div>
+
+      <div class="receipt-body">
+        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Items</div>
+        {% for item in bill.items_parsed %}
+        <div class="receipt-row">
+          <div>
+            <div style="color:var(--text);">{{ item.name }}</div>
+            <div style="font-size:11px;color:var(--muted);">₹{{ item.price }} × {{ item.qty }}</div>
+          </div>
+          <div style="color:var(--gold);font-weight:600;">₹{{ '{:,.0f}'.format(item.qty * item.price) }}</div>
+        </div>
+        {% endfor %}
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:6px 0;">
+            <span>Subtotal</span><span>₹{{ '{:,.0f}'.format(bill.subtotal) }}</span>
+          </div>
+          {% if bill.discount %}
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#22c55e;padding:6px 0;">
+            <span>Discount</span><span>− ₹{{ '{:,.0f}'.format(bill.discount) }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="receipt-total">
+          <span>Total</span>
+          <span style="color:var(--gold);">₹{{ '{:,.0f}'.format(bill.total) }}</span>
+        </div>
+
+        {% if bill.notes %}
+        <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:6px;font-size:12px;color:var(--muted);">
+          <i class="fas fa-sticky-note" style="color:var(--gold);margin-right:6px;"></i>{{ bill.notes }}
+        </div>
+        {% endif %}
+
+        <div style="margin-top:24px;text-align:center;padding-top:16px;border-top:1px solid var(--border);">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Thank you for choosing</div>
+          <div style="font-weight:700;color:#fff;letter-spacing:1px;">Royal Roz Studios 📸</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">info@royalroz.com | +91 90105 09505</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;" class="no-print">
+      <a href="/staff/billing" class="btn btn--gold">
+        <i class="fas fa-plus" style="margin-right:8px;"></i>Create Another Bill
+      </a>
+      <a href="/staff/billing/history" class="btn btn--outline" style="margin-left:10px;">
+        View All Bills
+      </a>
+    </div>
+  </main>
+</div>
+</body>
+</html>

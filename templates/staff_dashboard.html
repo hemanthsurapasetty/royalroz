@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Dashboard — Royal Roz Studios</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  {% include '_staff_sidebar.html' %}
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Staff <span>Dashboard</span></h1>
+      <div class="admin-badge">
+        <div class="admin-avatar">{{ session.get('staff_name','S')[0].upper() }}</div>
+        {{ session.get('staff_name','Staff') }} — {{ session.get('staff_role','staff')|capitalize }}
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="admin-cards">
+      {% if stats.get('pending_orders') is not none %}
+      <div class="admin-card">
+        <div class="admin-card__icon red"><i class="fas fa-shopping-bag"></i></div>
+        <div><div class="admin-card__num">{{ stats.get('pending_orders', 0) }}</div><div class="admin-card__label">Pending Orders</div></div>
+      </div>
+      {% endif %}
+      {% if stats.get('pending_bookings') is not none %}
+      <div class="admin-card">
+        <div class="admin-card__icon blue"><i class="fas fa-calendar-check"></i></div>
+        <div><div class="admin-card__num">{{ stats.get('pending_bookings', 0) }}</div><div class="admin-card__label">Pending Bookings</div></div>
+      </div>
+      {% endif %}
+      {% if stats.get('new_messages') is not none %}
+      <div class="admin-card">
+        <div class="admin-card__icon gold"><i class="fas fa-envelope"></i></div>
+        <div><div class="admin-card__num">{{ stats.get('new_messages', 0) }}</div><div class="admin-card__label">New Messages</div></div>
+      </div>
+      {% endif %}
+      {% if stats.get('bills_today') is not none %}
+      <div class="admin-card">
+        <div class="admin-card__icon green"><i class="fas fa-receipt"></i></div>
+        <div><div class="admin-card__num">{{ stats.get('bills_today', 0) }}</div><div class="admin-card__label">Bills Today</div></div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if stats.get('revenue_today') is not none %}
+    <div style="background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.03));border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:20px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;">Today's Revenue</div>
+        <div style="font-family:var(--display);font-size:36px;color:#fff;">₹{{ '{:,.0f}'.format(stats.get('revenue_today', 0)) }}</div>
+      </div>
+      <a href="/staff/billing" class="btn btn--gold"><i class="fas fa-plus" style="margin-right:8px;"></i>New Bill</a>
+    </div>
+    {% endif %}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      {% if recent_bookings %}
+      <div class="admin-panel">
+        <h3>Recent Bookings <span>{{ stats.get('pending_bookings', 0) }} pending</span></h3>
+        <table class="data-table">
+          <thead><tr><th>Client</th><th>Service</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in recent_bookings %}
+            <tr>
+              <td class="name">{{ b.name }}</td>
+              <td>{{ b.service|capitalize }}</td>
+              <td>{{ b.event_date }}</td>
+              <td><span class="badge badge--{% if b.status=='confirmed' %}new{% else %}gold{% endif %}">{{ b.status|capitalize }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <a href="/staff/bookings" style="display:block;text-align:center;margin-top:12px;font-size:12px;color:var(--gold);">View all bookings →</a>
+      </div>
+      {% endif %}
+
+      {% if recent_orders %}
+      <div class="admin-panel">
+        <h3>Recent Orders <span>{{ stats.get('pending_orders', 0) }} pending</span></h3>
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for o in recent_orders %}
+            <tr>
+              <td>#{{ o.id }}</td>
+              <td class="name">{{ o.name }}</td>
+              <td style="color:var(--gold);">₹{{ '{:,.0f}'.format(o.total) }}</td>
+              <td><span class="badge badge--{% if o.status=='delivered' %}new{% else %}gold{% endif %}">{{ o.status|capitalize }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <a href="/staff/orders" style="display:block;text-align:center;margin-top:12px;font-size:12px;color:var(--gold);">View all orders →</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-panel" style="margin-top:20px;">
+      <h3>Quick Actions</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/staff/billing" class="btn btn--gold"><i class="fas fa-receipt" style="margin-right:8px;"></i>Create Bill</a>
+        <a href="/staff/billing/history" class="btn btn--outline"><i class="fas fa-history" style="margin-right:8px;"></i>Bill History</a>
+        {% if 'bookings' in perms %}<a href="/staff/bookings" class="btn btn--outline"><i class="fas fa-calendar" style="margin-right:8px;"></i>View Bookings</a>{% endif %}
+        {% if 'orders' in perms %}<a href="/staff/orders" class="btn btn--outline"><i class="fas fa-shopping-bag" style="margin-right:8px;"></i>View Orders</a>{% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

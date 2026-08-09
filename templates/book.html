@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Book a Session — Royal Roz Studios{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <p class="label">Reserve Your Date</p>
+  <h1 class="heading">Book a <em>Session</em></h1>
+  <p class="sub-text">Fill in the details below and we'll confirm your booking within 24 hours.</p>
+</div>
+
+<section class="section">
+  <div class="section__inner--narrow">
+    <div class="booking-wrap">
+      <!-- Service selector tabs -->
+      <div class="booking-tabs" id="service-tabs">
+        {% for svc, label in [('wedding','Wedding'),('events','Events'),('portraits','Portraits')] %}
+        <button class="booking-tab {% if service == svc %}active{% endif %}"
+                onclick="switchService('{{ svc }}')">
+          {{ label }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <form action="/book" method="POST">
+        <input type="hidden" name="service" id="service-input" value="{{ service }}">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="form-field">
+            <label>Full Name *</label>
+            <input type="text" name="name" placeholder="Your full name" required>
+          </div>
+          <div class="form-field">
+            <label>Email Address *</label>
+            <input type="email" name="email" placeholder="your@email.com" required>
+          </div>
+          <div class="form-field">
+            <label>Phone Number *</label>
+            <input type="text" name="phone" placeholder="+91 00000 00000" required>
+          </div>
+          <div class="form-field">
+            <label>Event Date *</label>
+            <input type="date" name="event_date" required min="{{ '' }}">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Select Package *</label>
+          <select name="package_name" id="package-select" required>
+            {% for svc, pkgs in packages.items() %}
+            {% for pkg in pkgs %}
+            <option value="{{ pkg.name }}" data-service="{{ svc }}"
+              {% if loop.first and svc == service %}selected{% endif %}>
+              {{ svc|capitalize }} – {{ pkg.name }} (₹{{ '{:,.0f}'.format(pkg.price) }}/{{ pkg.per }})
+            </option>
+            {% endfor %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="form-field">
+            <label>Venue / Location</label>
+            <input type="text" name="venue" placeholder="Wedding hall, studio, outdoor...">
+          </div>
+          <div class="form-field">
+            <label>Expected Guests</label>
+            <input type="text" name="guests" placeholder="e.g. 200–300">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Additional Notes</label>
+          <textarea name="notes" placeholder="Tell us more about your event, special requirements, themes..." style="min-height:100px;"></textarea>
+        </div>
+
+        <button type="submit" class="form-submit">
+          <i class="fas fa-calendar-check" style="margin-right:8px;"></i>Confirm Booking
+        </button>
+      </form>
+
+      <div style="margin-top:32px;padding:20px;background:var(--gold-dim);border:1px solid rgba(201,168,76,.2);border-radius:8px;">
+        <p style="font-size:13px;color:var(--muted);"><i class="fas fa-info-circle" style="color:var(--gold);margin-right:8px;"></i>
+        After submitting, our team will call you within 24 hours to confirm the booking and discuss further details. A 30% advance payment is required to secure your date.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function switchService(svc) {
+  document.getElementById('service-input').value = svc;
+  document.querySelectorAll('.booking-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  // Filter package options
+  const sel = document.getElementById('package-select');
+  Array.from(sel.options).forEach(opt => {
+    opt.style.display = opt.dataset.service === svc ? '' : 'none';
+    if(opt.dataset.service === svc && !sel.value) opt.selected = true;
+  });
+  // Select first of new service
+  const firstMatch = Array.from(sel.options).find(o => o.dataset.service === svc);
+  if(firstMatch) sel.value = firstMatch.value;
+}
+// Init: hide non-matching options
+(function(){
+  const svc = document.getElementById('service-input').value;
+  const sel = document.getElementById('package-select');
+  Array.from(sel.options).forEach(opt => {
+    if(opt.dataset.service !== svc) opt.style.display = 'none';
+  });
+})();
+</script>
+{% endblock %}

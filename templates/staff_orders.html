@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orders — Royal Roz Staff</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  {% include '_staff_sidebar.html' %}
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Product <span>Orders</span></h1>
+      <div class="admin-badge"><div class="admin-avatar">{{ session.get('staff_name','S')[0].upper() }}</div>{{ session.get('staff_name','Staff') }}</div>
+    </div>
+    <div class="admin-panel">
+      <h3>All Orders <span>{{ orders|length }} total</span></h3>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Customer</th><th>Email</th><th>Items</th><th>Total</th><th>Payment</th><th>City</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% if orders %}
+          {% for o in orders %}
+          <tr>
+            <td>#{{ o.id }}</td>
+            <td class="name">{{ o.name }}</td>
+            <td>{{ o.email }}</td>
+            <td style="font-size:12px;color:var(--muted);">
+              {% for item in o.items_parsed %}{{ item.name }} ×{{ item.qty }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </td>
+            <td style="color:var(--gold);font-weight:600;">₹{{ '{:,.0f}'.format(o.total) }}</td>
+            <td style="font-size:12px;">{{ o.payment_method.replace('_',' ').title() }}</td>
+            <td>{{ o.city }}</td>
+            <td style="font-size:12px;">{{ o.created_at[:10] if o.created_at else '—' }}</td>
+            <td>
+              <span class="badge badge--{% if o.status=='delivered' %}new{% elif o.status=='cancelled' %}red{% else %}gold{% endif %}">
+                {{ o.status|capitalize }}
+              </span>
+            </td>
+            <td>
+              <form action="/admin/orders/{{ o.id }}/status" method="POST" style="display:inline;">
+                <select name="status" onchange="this.form.submit()" style="background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:4px 8px;border-radius:4px;font-size:12px;">
+                  {% for s in ['pending','processing','shipped','delivered','cancelled'] %}
+                  <option value="{{ s }}" {% if o.status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="10" style="text-align:center;padding:32px;color:var(--muted);">No orders yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

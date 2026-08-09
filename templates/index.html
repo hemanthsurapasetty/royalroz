@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Roz Studios — Freeze The Moments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAV -->
+<header id="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <div class="wordmark"><span>ROYAL ROZ</span> STUDIOS</div>
+      <div class="tagline">Freeze the moments in one click</div>
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="active">Home</a>
+      <a href="/services">Services</a>
+      <a href="/products">Products</a>
+      <a href="/contact">Contact</a>
+      <a href="/login" class="nav-cta">Login</a>
+    </nav>
+    <button class="nav-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+  <nav class="mobile-nav">
+    <a href="/">Home</a>
+    <a href="/services">Services</a>
+    <a href="/products">Products</a>
+    <a href="/contact">Contact</a>
+    <a href="/login">Login</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-slide hero-slide-1"></div>
+  <div class="hero-slide hero-slide-2"></div>
+  <div class="hero-slide hero-slide-3"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Photography &amp; Cinematography</div>
+    <h1 class="hero-title">Capture Your<br><em>Precious Moments</em></h1>
+    <p class="hero-desc">Professional photography &amp; videography services in Pileru, Andhra Pradesh. We transform your memories into timeless art.</p>
+    <div class="hero-actions">
+      <a href="/services" class="btn btn--gold">Book a Session</a>
+      <a href="/contact" class="btn btn--outline">Get in Touch</a>
+    </div>
+  </div>
+
+  <div class="hero-dots">
+    <button class="hero-dot" onclick="goSlide(0)"></button>
+    <button class="hero-dot" onclick="goSlide(1)"></button>
+    <button class="hero-dot" onclick="goSlide(2)"></button>
+  </div>
+</section>
+<!-- SERVICES -->
+<section class="section">
+  <div class="section__inner">
+    <div class="section__head">
+      <p class="label">What We Offer</p>
+      <h2 class="heading">Our <em>Services</em></h2>
+      <p class="sub-text">From intimate portraits to grand weddings, every moment deserves to be captured beautifully.</p>
+    </div>
+    <div class="card-grid">
+      <a href="/services/wedding" class="photo-card">
+        <div class="photo-card__img" style="background-image:url('/static/wedding.jpg');"></div>
+        <div class="photo-card__overlay"></div>
+        <div class="photo-card__body">
+          <div class="photo-card__icon"><i class="fas fa-heart"></i></div>
+          <div class="photo-card__title">Weddings</div>
+          <div class="photo-card__desc">Capture your special day with timeless elegance</div>
+          <span class="photo-card__link">View Packages <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+      <a href="/services/events" class="photo-card">
+        <div class="photo-card__img" style="background-image:url('/static/events.jpg');"></div>
+        <div class="photo-card__overlay"></div>
+        <div class="photo-card__body">
+          <div class="photo-card__icon"><i class="fas fa-camera"></i></div>
+          <div class="photo-card__title">Events</div>
+          <div class="photo-card__desc">Professional coverage for every occasion</div>
+          <span class="photo-card__link">View Packages <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+      <a href="/services/portraits" class="photo-card">
+        <div class="photo-card__img" style="background-image:url('/static/portraits.jpg');"></div>
+        <div class="photo-card__overlay"></div>
+        <div class="photo-card__body">
+          <div class="photo-card__icon"><i class="fas fa-user"></i></div>
+          <div class="photo-card__title">Portraits</div>
+          <div class="photo-card__desc">Stunning individual &amp; family portrait sessions</div>
+          <span class="photo-card__link">View Packages <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+    <div style="text-align:center;margin-top:36px;">
+      <a href="/services" class="btn btn--ghost">View All Services</a>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section section--alt">
+  <div class="section__inner">
+    <div class="section__head">
+      <p class="label">Our Products</p>
+      <h2 class="heading">Photo <em>Products</em></h2>
+      <p class="sub-text">Premium quality products to display and preserve your most treasured memories.</p>
+    </div>
+    <div class="card-grid">
+      <a href="/products/frames" class="photo-card">
+        <div class="photo-card__img" style="background-image:url('/static/frame.jpg');"></div>
+        <div class="photo-card__overlay"></div>
+        <div class="photo-card__body">
+          <div class="photo-card__title">Photo Frames</div>
+          <div class="photo-card__desc">Elegant frames for your treasured memories</div>
+          <span class="photo-card__link">Shop Now <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+      <a href="/products/albums" class="photo-card">
+        <div class="photo-card__img" style="background-image:url('/static/album.jpg');"></div>
+        <div class="photo-card__overlay"></div>
+        <div class="photo-card__body">
+          <div class="photo-card__title">Albums</div>
+          <div class="photo-card__desc">Beautifully crafted photo collections</div>
+          <span class="photo-card__link">Shop Now <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+      <a href="/products/gifts" class="photo-card">
+        <div class="photo-card__img" style="background-image:url('/static/gifts.jpg');"></div>
+        <div class="photo-card__overlay"></div>
+        <div class="photo-card__body">
+          <div class="photo-card__title">Custom Gifts</div>
+          <div class="photo-card__desc">Personalized photo gifts for any occasion</div>
+          <span class="photo-card__link">Shop Now <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+    <div style="text-align:center;margin-top:36px;">
+      <a href="/products" class="btn btn--ghost">View All Products</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section">
+  <div class="about-split">
+    <div class="about-split__img">
+      <img src="/static/about.jpg" alt="About Royal Roz Studios" loading="lazy">
+    </div>
+    <div class="about-split__text">
+      <p class="label">Our Story</p>
+      <h2 class="heading">About <em>Royal Roz</em></h2>
+      <p>With over a decade of experience, Royal Roz Studio has become a trusted name in professional photography across Andhra Pradesh. We blend artistry with technical expertise to capture moments that last forever.</p>
+      <p>From intimate weddings to grand events, our team ensures every shot tells an authentic story. We focus on quality, emotion, and perfection — because your memories deserve nothing less.</p>
+      <div class="about-features">
+        <div class="about-feature"><i class="fas fa-check-circle"></i><span>Professional Grade Equipment</span></div>
+        <div class="about-feature"><i class="fas fa-check-circle"></i><span>Experienced Creative Team</span></div>
+        <div class="about-feature"><i class="fas fa-check-circle"></i><span>Fast Turnaround Delivery</span></div>
+        <div class="about-feature"><i class="fas fa-check-circle"></i><span>100% Client Satisfaction</span></div>
+      </div>
+      <a href="/contact" class="btn btn--gold" style="margin-top:32px;">Work With Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="section section--alt">
+  <div class="section__inner">
+    <div class="section__head">
+      <p class="label">Our Experts</p>
+      <h2 class="heading">People Behind <em>The Lens</em></h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-card__photo" 
+style="background-image:url('{{ url_for('static', filename='virat.jpg') }}');">
+</div>
+        <div class="team-card__name">Virat</div>
+        
+        <div class="team-card__role">Senior Photographer</div>
+        <div class="team-card__bio">Capturing light and emotion beautifully.</div>
+      </div>
+      <div class="team-card">
+        <div class="team-card__photo" 
+style="background-image:url('{{ url_for('static', filename='revanth.jpg') }}');">
+</div>
+        <div class="team-card__name">Revanth</div>
+        <div class="team-card__role">Cinematographer</div>
+        <div class="team-card__bio">Bringing cinematic storytelling to life.</div>
+      </div>
+      <div class="team-card team-card--lead">
+        <div class="team-card__photo" 
+style="background-image:url('{{ url_for('static', filename='ganesh.jpg') }}');">
+</div>
+        <div class="team-card__name">Ganesh</div>
+        <div class="team-card__role">Founder &amp; Team Lead</div>
+        <div class="team-card__bio">Visionary guiding the studio's artistic direction since 2015.</div>
+      </div>
+      <div class="team-card">
+       <div class="team-card__photo" 
+style="background-image:url('{{ url_for('static', filename='Dhoni.jpg') }}');">
+</div>
+        <div class="team-card__name">Dhoni</div>
+        <div class="team-card__role">Visual Artist</div>
+        <div class="team-card__bio">Redefining visual aesthetics with precision.</div>
+      </div>
+      <div class="team-card">
+        <div class="team-card__photo" 
+style="background-image:url('{{ url_for('static', filename='Siraj.jpg') }}');">
+</div>
+        <div class="team-card__name">Siraj</div>
+        <div class="team-card__role">Marketing Lead</div>
+        <div class="team-card__bio">Crafting compelling brand narratives.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="section__inner">
+    <div class="section__head">
+      <p class="label">Client Love</p>
+      <h2 class="heading">What Clients <em>Say</em></h2>
+    </div>
+    <div class="testi-track-wrap">
+      <div class="testi-track">
+        <div class="testi-card">
+          <div class="testi-inner">
+            <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <div class="testi-quote">&ldquo;</div>
+            <p class="testi-text">Royal Roz captured our wedding perfectly. Every single frame was a masterpiece — the emotion, the colour, the timing. Couldn't have asked for better.</p>
+            <div class="testi-author">GM guna sekharS</div>
+            <div class="testi-tag">Wedding Client</div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-inner">
+            <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <div class="testi-quote">&ldquo;</div>
+            <p class="testi-text">The most professional photography team in Pileru. Punctual, creative, and the editing quality is simply outstanding. Highly recommended!</p>
+            <div class="testi-author">Revanth Royal</div>
+            <div class="testi-tag">Events Client</div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-inner">
+            <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <div class="testi-quote">&ldquo;</div>
+            <p class="testi-text">Loved the creativity and attention to detail. Our portrait session was an incredible experience and the photos blew us away!</p>
+            <div class="testi-author">virat kohli</div>
+            <div class="testi-tag">Portrait Client</div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-inner">
+            <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <div class="testi-quote">&ldquo;</div>
+            <p class="testi-text">Royal Roz made our wedding day even more special. The photos and video were beyond our expectations. Truly gifted artists.</p>
+            <div class="testi-author">Hemanth Royal</div>
+            <div class="testi-tag">Wedding Client</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="section section--alt">
+  <div class="section__inner">
+    <div class="section__head">
+      <p class="label">Find Us</p>
+      <h2 class="heading">Visit Our <em>Studio</em></h2>
+      <p class="sub-text">L.B.S Road, Pileru, Annamaih District, Andhra Pradesh, India</p>
+    </div>
+    <div class="map-wrap">
+      <iframe src="https://www.google.com/maps?q=Pileru,Andhra+Pradesh&output=embed" loading="lazy" title="Studio Location"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <div class="wordmark"><span>ROYAL ROZ</span> STUDIOS</div>
+      <p>Freeze the moments in one click. Serving Pileru and beyond with passion and precision since 2015.</p>
+      <div class="socials" style="margin-top:20px;">
+        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-linkedin"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-x-twitter"></i></a>
+      </div>
+    </div>
+    <div class="footer__col">
+      <h5>Navigation</h5>
+      <a href="/">Home</a>
+      <a href="/services">Services</a>
+      <a href="/products">Products</a>
+      <a href="/contact">Contact</a>
+    </div>
+    <div class="footer__col">
+      <h5>Services</h5>
+      <a href="/services/wedding">Weddings</a>
+      <a href="/services/events">Events</a>
+      <a href="/services/portraits">Portraits</a>
+    </div>
+    <div class="footer__col">
+      <h5>Contact</h5>
+      <p><i class="fas fa-map-marker-alt" style="color:var(--gold);margin-right:6px;"></i>L.B.S Road, Pileru, AP</p>
+      <p><i class="fas fa-phone" style="color:var(--gold);margin-right:6px;"></i>+91 90105 09505</p>
+      <p><i class="fas fa-envelope" style="color:var(--gold);margin-right:6px;"></i>info@royalroz.com</p>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <span>&copy; 2026 Royal Roz Studios. All rights reserved.</span>
+    <span>Designed with <i class="fas fa-heart" style="color:var(--gold);"></i> in Pileru, AP</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

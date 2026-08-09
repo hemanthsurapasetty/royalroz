@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ service|capitalize }} Packages — Royal Roz Studios{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <p class="label">{{ service|capitalize }} Photography</p>
+  <h1 class="heading">Choose Your <em>Package</em></h1>
+  <p class="sub-text">Select the package that fits your vision and budget. Every package includes our signature editing style.</p>
+</div>
+
+<section class="section">
+  <div class="section__inner">
+    <div class="pkg-grid">
+      {% for pkg in packages %}
+      <div class="pkg-card {% if pkg.featured %}pkg-card--featured{% endif %}">
+        {% if pkg.featured %}<span class="pkg-badge">Most Popular</span>{% endif %}
+        <h3>{{ pkg.name }}</h3>
+        <div class="pkg-price">₹{{ '{:,.0f}'.format(pkg.price) }} <span>/ {{ pkg.per }}</span></div>
+        <ul class="pkg-features">
+          {% for f in pkg.features %}
+          <li><i class="fas fa-check"></i>{{ f }}</li>
+          {% endfor %}
+        </ul>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a href="/package/{{ pkg.id }}" class="btn {% if pkg.featured %}btn--gold{% else %}btn--ghost{% endif %}" style="width:100%;justify-content:center;">View Details</a>
+          <a href="/book?service={{ service }}&package={{ pkg.name }}" class="btn btn--outline" style="width:100%;justify-content:center;font-size:12px;">Book This Package</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:48px;">
+      <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">Not sure which package suits you? Let's talk.</p>
+      <a href="/contact" class="btn btn--gold">Contact Us</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

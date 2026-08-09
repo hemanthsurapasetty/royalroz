@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — Royal Roz Studios{% endblock %}
+{% block content %}
+<div class="pd-wrap">
+  <div style="margin-bottom:12px;">
+    <a href="/products" style="font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;">
+      <i class="fas fa-arrow-left"></i> Back to Products
+    </a>
+  </div>
+  <div class="pd-inner">
+    <div class="pd-img" style="background-image:url('{{ product.image }}');"></div>
+    <div class="pd-info">
+      <p class="label">{{ product.subtitle }}</p>
+      <h2>{{ product.name }}<br><em>Collection</em></h2>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:var(--s5);">
+        <div class="pd-price">₹{{ '{:,.0f}'.format(product.price) }}</div>
+        {% if product.original_price %}
+        <div style="font-size:18px;color:var(--muted);text-decoration:line-through;">₹{{ '{:,.0f}'.format(product.original_price) }}</div>
+        <div style="background:rgba(34,197,94,.1);color:#22c55e;font-size:12px;padding:3px 10px;border-radius:20px;font-weight:700;">
+          {{ ((1 - product.price/product.original_price)*100)|int }}% OFF
+        </div>
+        {% endif %}
+      </div>
+      <p>{{ product.desc }}</p>
+      <ul class="pd-features">
+        {% for f in product.features %}
+        <li><i class="fas fa-check-circle"></i>{{ f }}</li>
+        {% endfor %}
+      </ul>
+
+      <form action="/cart/add/{{ product.id }}" method="POST">
+        <input type="hidden" name="next" value="/products/{{ product.id }}">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:var(--s5);">
+          <label style="font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">Qty</label>
+          <div style="display:flex;align-items:center;gap:0;background:var(--bg);border:1px solid var(--border);border-radius:6px;overflow:hidden;">
+            <button type="button" onclick="changeQty(-1)" class="qty-btn" style="border:none;">−</button>
+            <input type="number" name="qty" id="qty" value="1" min="1" max="10"
+                   style="width:50px;text-align:center;background:none;border:none;color:#fff;font-size:15px;outline:none;">
+            <button type="button" onclick="changeQty(1)" class="qty-btn" style="border:none;">+</button>
+          </div>
+        </div>
+        <div class="pd-actions">
+          <button type="submit" class="btn btn--gold">
+            <i class="fas fa-shopping-bag" style="margin-right:8px;"></i>Add to Cart
+          </button>
+          <a href="/contact" class="btn btn--outline">Request Custom</a>
+        </div>
+      </form>
+
+      <div style="margin-top:24px;padding:14px;background:var(--gold-dim);border-radius:6px;font-size:13px;color:var(--muted);">
+        <i class="fas fa-truck" style="color:var(--gold);margin-right:6px;"></i>
+        Free delivery on orders above ₹1,999 &nbsp;·&nbsp;
+        <i class="fas fa-redo" style="color:var(--gold);margin-right:6px;margin-left:4px;"></i>
+        No returns
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if related %}
+<section class="section section--alt">
+  <div class="section__inner">
+    <div class="section__head">
+      <p class="label">You May Also Like</p>
+      <h2 class="heading">Related <em>Products</em></h2>
+    </div>
+    <div class="card-grid">
+      {% for p in related %}
+      <div class="product-item">
+        <div class="product-item__img" style="background-image:url('{{ p.image }}');"></div>
+        <div class="product-item__body">
+          <div class="product-item__name">{{ p.name }}</div>
+          <div class="product-item__price">₹{{ '{:,.0f}'.format(p.price) }}</div>
+          <div class="product-item__desc">{{ p.desc[:60] }}...</div>
+          <div style="display:flex;gap:8px;">
+            <a href="/products/{{ p.id }}" class="btn btn--ghost" style="flex:1;justify-content:center;">View</a>
+            <form action="/cart/add/{{ p.id }}" method="POST" style="flex:1;">
+              <input type="hidden" name="qty" value="1">
+              <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center;">
+                <i class="fas fa-plus"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function changeQty(delta) {
+  const inp = document.getElementById('qty');
+  let v = parseInt(inp.value) + delta;
+  inp.value = Math.max(1, Math.min(10, v));
+}
+</script>
+{% endblock %}

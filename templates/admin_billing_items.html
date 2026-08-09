@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billing Items — Royal Roz Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:32px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+</style>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand"><div class="wordmark"><span>ROYAL ROZ</span></div><div class="tag">Admin Panel</div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-group-label">Main</div>
+      <a href="/admin" class="sidebar-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="/admin/messages" class="sidebar-link"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="/admin/bookings" class="sidebar-link"><i class="fas fa-calendar"></i> Bookings</a>
+      <a href="/admin/orders" class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <div class="sidebar-group-label">Content</div>
+      <a href="/admin/gallery" class="sidebar-link"><i class="fas fa-images"></i> Gallery</a>
+      <div class="sidebar-group-label">People</div>
+      <a href="/admin/users" class="sidebar-link"><i class="fas fa-users"></i> Users</a>
+      <a href="/admin/staff" class="sidebar-link"><i class="fas fa-id-badge"></i> Staff</a>
+      <div class="sidebar-group-label">Billing</div>
+      <a href="/admin/billing-items" class="sidebar-link active"><i class="fas fa-tags"></i> Billing Items</a>
+      <a href="/admin/bills" class="sidebar-link"><i class="fas fa-receipt"></i> All Bills</a>
+      <div class="sidebar-group-label">System</div>
+      <a href="/" class="sidebar-link"><i class="fas fa-globe"></i> View Website</a>
+    </nav>
+    <div class="sidebar-footer"><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Billing <span>Items</span></h1>
+      <div style="display:flex;gap:10px;">
+        <button onclick="document.getElementById('add-modal').classList.add('open')" class="btn btn--gold" style="font-size:12px;">
+          <i class="fas fa-plus" style="margin-right:6px;"></i>Add Item
+        </button>
+        <div class="admin-badge"><div class="admin-avatar">A</div>Administrator</div>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}<div id="flash-msg" class="flash"><i class="fas fa-check-circle" style="margin-right:8px;"></i>{{ messages[0] }}</div>{% endif %}
+    {% endwith %}
+
+    <!-- Category filter -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+      <button class="cat-filter-btn active" onclick="filterCat('all',this)" style="padding:7px 18px;border-radius:4px;border:1px solid var(--gold);background:var(--gold);color:#0c0c0e;font-size:12px;cursor:pointer;font-family:var(--body);">All</button>
+      {% set cats = items|map(attribute='category')|unique|list %}
+      {% for cat in cats %}
+      <button class="cat-filter-btn" onclick="filterCat('{{ cat }}',this)" style="padding:7px 18px;border-radius:4px;border:1px solid var(--border);background:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:var(--body);">{{ cat.replace('_',' ')|title }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="admin-panel">
+      <h3>All Items <span>{{ items|length }} items</span></h3>
+      <table class="data-table" id="items-table">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Category</th><th>Price</th><th>Unit</th><th>Description</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% if items %}
+          {% for item in items %}
+          <tr class="item-row" data-cat="{{ item.category }}">
+            <td>{{ loop.index }}</td>
+            <td class="name">{{ item.name }}</td>
+            <td><span class="badge badge--gold" style="font-size:10px;">{{ item.category.replace('_',' ')|title }}</span></td>
+            <td style="color:var(--gold);font-weight:600;">₹{{ '{:,.0f}'.format(item.price) }}</td>
+            <td style="font-size:12px;color:var(--muted);">per {{ item.unit }}</td>
+            <td style="font-size:12px;color:var(--muted);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.description or '—' }}</td>
+            <td><span class="badge badge--{% if item.is_active %}new{% else %}red{% endif %}">{{ 'Active' if item.is_active else 'Inactive' }}</span></td>
+            <td>
+              <button onclick="openEditModal({{ item.id }}, '{{ item.name|e }}', '{{ item.category }}', {{ item.price }}, '{{ item.unit }}', '{{ (item.description or '')|e }}')"
+                class="icon-btn" title="Edit"><i class="fas fa-edit"></i></button>
+              <form action="/admin/billing-items/{{ item.id }}/toggle" method="POST" style="display:inline;">
+                <button type="submit" class="icon-btn" style="margin-left:4px;" title="{{ 'Disable' if item.is_active else 'Enable' }}">
+                  <i class="fas fa-{% if item.is_active %}eye-slash{% else %}eye{% endif %}"></i>
+                </button>
+              </form>
+              <form action="/admin/billing-items/{{ item.id }}/delete" method="POST" style="display:inline;" onsubmit="return confirm('Delete this item?')">
+                <button type="submit" class="icon-btn" style="margin-left:4px;" title="Delete"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted);">No items yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h3 style="margin:0;color:#fff;">Add Billing Item</h3>
+      <button onclick="document.getElementById('add-modal').classList.remove('open')" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <form action="/admin/billing-items/add" method="POST">
+      <div class="form-field"><label>Item Name *</label><input type="text" name="name" placeholder="e.g. Passport Size Photo (6 pcs)" required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Category</label>
+          <select name="category" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;outline:none;">
+            <option value="photos">Photos</option>
+            <option value="id_cards">ID Cards</option>
+            <option value="frames">Frames</option>
+            <option value="albums">Albums</option>
+            <option value="gifts">Gifts</option>
+            <option value="canvas">Canvas</option>
+            <option value="editing">Editing</option>
+            <option value="digital">Digital</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Unit</label>
+          <select name="unit" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;outline:none;">
+            <option value="piece">Piece</option>
+            <option value="set">Set</option>
+            <option value="page">Page</option>
+            <option value="photo">Photo</option>
+            <option value="session">Session</option>
+            <option value="hour">Hour</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:16px;"><label>Price (₹) *</label><input type="number" name="price" placeholder="0.00" step="0.01" min="0" required></div>
+      <div class="form-field"><label>Description</label><input type="text" name="description" placeholder="Optional short description"></div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="form-submit" style="margin:0;">Add Item</button>
+        <button type="button" onclick="document.getElementById('add-modal').classList.remove('open')" class="btn btn--outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h3 style="margin:0;color:#fff;">Edit Item</h3>
+      <button onclick="document.getElementById('edit-modal').classList.remove('open')" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <form id="edit-form" method="POST">
+      <div class="form-field"><label>Item Name *</label><input type="text" name="name" id="edit-name" required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Category</label>
+          <select name="category" id="edit-cat" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;outline:none;">
+            <option value="photos">Photos</option><option value="id_cards">ID Cards</option>
+            <option value="frames">Frames</option><option value="albums">Albums</option>
+            <option value="gifts">Gifts</option><option value="canvas">Canvas</option>
+            <option value="editing">Editing</option><option value="digital">Digital</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Unit</label>
+          <select name="unit" id="edit-unit" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;outline:none;">
+            <option value="piece">Piece</option><option value="set">Set</option>
+            <option value="page">Page</option><option value="photo">Photo</option>
+            <option value="session">Session</option><option value="hour">Hour</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:16px;"><label>Price (₹) *</label><input type="number" name="price" id="edit-price" step="0.01" min="0" required></div>
+      <div class="form-field"><label>Description</label><input type="text" name="description" id="edit-desc"></div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="form-submit" style="margin:0;">Save Changes</button>
+        <button type="button" onclick="document.getElementById('edit-modal').classList.remove('open')" class="btn btn--outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openEditModal(id, name, cat, price, unit, desc) {
+  document.getElementById('edit-name').value = name;
+  document.getElementById('edit-cat').value = cat;
+  document.getElementById('edit-price').value = price;
+  document.getElementById('edit-unit').value = unit;
+  document.getElementById('edit-desc').value = desc;
+  document.getElementById('edit-form').action = '/admin/billing-items/' + id + '/edit';
+  document.getElementById('edit-modal').classList.add('open');
+}
+function filterCat(cat, btn) {
+  document.querySelectorAll('.cat-filter-btn').forEach(b => {
+    b.style.background = 'none'; b.style.color = 'var(--muted)'; b.style.borderColor = 'var(--border)';
+  });
+  btn.style.background = 'var(--gold)'; btn.style.color = '#0c0c0e'; btn.style.borderColor = 'var(--gold)';
+  document.querySelectorAll('.item-row').forEach(r => {
+    r.style.display = (cat === 'all' || r.dataset.cat === cat) ? '' : 'none';
+  });
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+(function(){const f=document.getElementById('flash-msg');if(!f)return;setTimeout(()=>f.classList.add('show'),100);setTimeout(()=>{f.classList.remove('show');setTimeout(()=>f.remove(),400);},4000);})();
+</script>
+</body>
+</html>

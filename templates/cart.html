@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Cart — Royal Roz Studios{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <p class="label">Your Selection</p>
+  <h1 class="heading">Shopping <em>Cart</em></h1>
+</div>
+
+<section class="section">
+  <div class="section__inner">
+    {% if items %}
+    <div class="cart-layout">
+      <!-- Items -->
+      <div class="cart-items">
+        {% for item in items %}
+        <div class="cart-item">
+          <div class="cart-item__img" style="background-image:url('{{ item.image }}');"></div>
+          <div class="cart-item__info">
+            <div class="cart-item__name">{{ item.name }}</div>
+            <div class="cart-item__sub">{{ item.subtitle }}</div>
+            <div class="cart-item__price">₹{{ '{:,.0f}'.format(item.price) }}</div>
+          </div>
+          <div class="cart-item__controls">
+            <form action="/cart/update" method="POST" style="display:flex;align-items:center;gap:8px;">
+              <input type="hidden" name="product_id" value="{{ item.id }}">
+              <button type="submit" name="qty" value="{{ item.qty - 1 }}" class="qty-btn">−</button>
+              <span class="qty-val">{{ item.qty }}</span>
+              <button type="submit" name="qty" value="{{ item.qty + 1 }}" class="qty-btn">+</button>
+            </form>
+            <div class="cart-item__total">₹{{ '{:,.0f}'.format(item.line_total) }}</div>
+            <a href="/cart/remove/{{ item.id }}" class="cart-item__remove" title="Remove">
+              <i class="fas fa-trash"></i>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span>₹{{ '{:,.0f}'.format(subtotal) }}</span></div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span>{% if shipping == 0 %}<span style="color:#22c55e;">Free</span>{% else %}₹{{ shipping }}{% endif %}</span>
+        </div>
+        {% if shipping > 0 %}
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+          <i class="fas fa-truck" style="margin-right:4px;color:var(--gold);"></i>
+          Add ₹{{ '{:,.0f}'.format(1999 - subtotal) }} more for free shipping
+        </div>
+        {% endif %}
+        <div class="summary-row summary-total"><span>Total</span><span>₹{{ '{:,.0f}'.format(total) }}</span></div>
+        <a href="/checkout" class="btn btn--gold" style="width:100%;justify-content:center;margin-top:16px;">
+          <i class="fas fa-lock" style="margin-right:8px;"></i>Proceed to Checkout
+        </a>
+        <a href="/products" class="btn btn--outline" style="width:100%;justify-content:center;margin-top:10px;">
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:80px 24px;">
+      <div style="font-size:64px;margin-bottom:24px;opacity:.2;"><i class="fas fa-shopping-bag"></i></div>
+      <h3 style="font-family:var(--display);font-size:28px;color:#fff;margin-bottom:8px;">Your cart is empty</h3>
+      <p style="color:var(--muted);margin-bottom:32px;">Explore our beautiful photo products and start adding to your cart.</p>
+      <a href="/products" class="btn btn--gold">Browse Products</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

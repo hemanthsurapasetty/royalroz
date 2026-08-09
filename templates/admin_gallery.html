@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery — Royal Roz Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+  /* ── Add-photo form ───────────────────────────────────────── */
+  .gallery-add-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto auto;
+    gap: 12px;
+    align-items: end;
+  }
+  /* ── Gallery grid ─────────────────────────────────────────── */
+  .gallery-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  /* ── Tablet ───────────────────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .gallery-add-form {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gallery-add-form .form-field:nth-child(3) {
+      grid-column: 1 / -1;
+    }
+    .gallery-add-form .featured-check { grid-column: 1; }
+    .gallery-add-form .submit-btn     { grid-column: 2; justify-self: end; }
+    .gallery-admin-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  /* ── Mobile ───────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .gallery-add-form {
+      grid-template-columns: 1fr;
+    }
+    .gallery-add-form .form-field:nth-child(3) {
+      grid-column: 1;
+    }
+    .gallery-add-form .featured-check,
+    .gallery-add-form .submit-btn     { grid-column: 1; justify-self: stretch; }
+    .gallery-add-form .submit-btn     { width: 100%; justify-content: center; }
+    .gallery-admin-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 400px) {
+    .gallery-admin-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── Gallery card ─────────────────────────────────────────── */
+  .gallery-admin-card {
+    position: relative;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .gallery-admin-card__img {
+    height: 140px;
+    background-size: cover;
+    background-position: center;
+  }
+  .gallery-admin-card__body {
+    padding: 10px;
+  }
+  .gallery-admin-card__title {
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gallery-admin-card__cat {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .gallery-admin-card__delete {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(239,68,68,.85);
+    color: #fff;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    text-decoration: none;
+    transition: background .2s;
+  }
+  .gallery-admin-card__delete:hover { background: rgba(239,68,68,1); }
+
+  /* ── Select field styling ─────────────────────────────────── */
+  .admin-select {
+    width: 100%;
+    padding: 12px 14px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    font-family: var(--body);
+  }
+</style>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="wordmark"><span>ROYAL ROZ</span></div>
+      <div class="tag">Admin Panel</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-group-label">Main</div>
+      <a href="/admin" class="sidebar-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="/admin/messages" class="sidebar-link"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="/admin/bookings" class="sidebar-link"><i class="fas fa-calendar"></i> Bookings</a>
+      <a href="/admin/orders" class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <div class="sidebar-group-label">Content</div>
+      <a href="/admin/gallery" class="sidebar-link active"><i class="fas fa-images"></i> Gallery</a>
+      <div class="sidebar-group-label">System</div>
+      <a href="/" class="sidebar-link"><i class="fas fa-globe"></i> View Website</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Gallery <span>Manager</span></h1>
+      <div class="admin-badge"><div class="admin-avatar">A</div>Administrator</div>
+    </div>
+
+    <!-- Add Photo -->
+    <div class="admin-panel">
+      <h3>Add Photo to Gallery</h3>
+      <form action="/admin/gallery/add" method="POST" class="gallery-add-form">
+
+        <div class="form-field" style="margin:0;">
+          <label>Title</label>
+          <input type="text" name="title" placeholder="Photo title">
+        </div>
+
+        <div class="form-field" style="margin:0;">
+          <label>Category</label>
+          <select name="category" class="admin-select">
+            <option value="wedding">Wedding</option>
+            <option value="events">Events</option>
+            <option value="portraits">Portraits</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+
+        <div class="form-field" style="margin:0;">
+          <label>Image URL / Path *</label>
+          <input type="text" name="image_url" placeholder="/static/photo.jpg" required>
+        </div>
+
+        <div class="form-field featured-check" style="margin:0;">
+          <label>Featured</label>
+          <div style="padding:12px 0;display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" name="featured" style="width:18px;height:18px;">
+            <span style="color:var(--muted);font-size:13px;">Mark as featured</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--gold submit-btn">
+          <i class="fas fa-plus" style="margin-right:6px;"></i>Add Photo
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Photos grid -->
+    <div class="admin-panel">
+      <h3>Gallery Photos <span>{{ photos|length }} photos</span></h3>
+      {% if photos %}
+      <div class="gallery-admin-grid">
+        {% for p in photos %}
+        <div class="gallery-admin-card">
+          <div class="gallery-admin-card__img" style="background-image:url('{{ p.image_url }}');"></div>
+          <div class="gallery-admin-card__body">
+            <div class="gallery-admin-card__title">{{ p.title or 'Untitled' }}</div>
+            <div class="gallery-admin-card__cat">{{ p.category }}</div>
+            {% if p.featured %}
+              <span class="badge badge--new" style="font-size:9px;">Featured</span>
+            {% endif %}
+          </div>
+          <a href="/admin/gallery/delete/{{ p.id }}"
+             onclick="return confirm('Delete this photo?')"
+             class="gallery-admin-card__delete">
+            <i class="fas fa-trash"></i>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color:var(--muted);text-align:center;padding:32px;">No photos yet. Add some above.</p>
+      {% endif %}
+    </div>
+
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Login — Royal Roz Studios</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-visual" style="background-image:url('/static/events.jpg');">
+    <div class="login-visual__content">
+      <h2>Staff <em>Portal</em></h2>
+      <p>Access your workspace — manage orders, bookings, and create bills for walk-in customers.</p>
+      <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.7);">
+          <i class="fas fa-check-circle" style="color:var(--gold);"></i> View & manage bookings
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.7);">
+          <i class="fas fa-check-circle" style="color:var(--gold);"></i> Process orders
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.7);">
+          <i class="fas fa-check-circle" style="color:var(--gold);"></i> Create & send bills
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.7);">
+          <i class="fas fa-check-circle" style="color:var(--gold);"></i> WhatsApp receipts
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="login-form-panel">
+    <div class="login-brand">
+      <div class="wordmark"><span>ROYAL ROZ</span> STUDIOS</div>
+      <div class="tagline">Staff Portal</div>
+    </div>
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);padding:6px 14px;border-radius:20px;font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:var(--s7);">
+      <i class="fas fa-id-badge"></i> STAFF ACCESS
+    </div>
+    <h2>Staff Sign In</h2>
+    <p class="sub">Enter your staff credentials provided by the admin.</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:24px;display:flex;align-items:center;gap:10px;">
+          <i class="fas fa-exclamation-circle"></i> {{ messages[0] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="/staff/login" method="POST">
+      <div class="form-field">
+        <label>Email Address</label>
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" name="email" placeholder="staff@royalroz.com" required>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Password</label>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" name="password" placeholder="Your password" required>
+        </div>
+      </div>
+      <button type="submit" class="form-submit">
+        <i class="fas fa-sign-in-alt" style="margin-right:8px;"></i>Access Staff Portal
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--muted);">
+      Are you admin? <a href="/login" style="color:var(--gold);">Admin Login →</a>
+    </div>
+    <div class="login-back">
+      <a href="/"><i class="fas fa-arrow-left" style="margin-right:6px;"></i>Back to Website</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

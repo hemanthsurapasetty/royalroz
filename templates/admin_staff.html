@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff — Royal Roz Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.perm-check { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); cursor:pointer; }
+.perm-check input { width:15px; height:15px; accent-color:var(--gold); cursor:pointer; }
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:1000; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:32px; width:500px; max-width:95vw; max-height:90vh; overflow-y:auto; }
+.modal-box h3 { font-size:18px; color:#fff; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand"><div class="wordmark"><span>ROYAL ROZ</span></div><div class="tag">Admin Panel</div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-group-label">Main</div>
+      <a href="/admin" class="sidebar-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="/admin/messages" class="sidebar-link"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="/admin/bookings" class="sidebar-link"><i class="fas fa-calendar"></i> Bookings</a>
+      <a href="/admin/orders" class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <div class="sidebar-group-label">Content</div>
+      <a href="/admin/gallery" class="sidebar-link"><i class="fas fa-images"></i> Gallery</a>
+      <div class="sidebar-group-label">People</div>
+      <a href="/admin/users" class="sidebar-link"><i class="fas fa-users"></i> Users</a>
+      <a href="/admin/staff" class="sidebar-link active"><i class="fas fa-id-badge"></i> Staff</a>
+      <div class="sidebar-group-label">Billing</div>
+      <a href="/admin/billing-items" class="sidebar-link"><i class="fas fa-tags"></i> Billing Items</a>
+      <a href="/admin/bills" class="sidebar-link"><i class="fas fa-receipt"></i> All Bills</a>
+      <div class="sidebar-group-label">System</div>
+      <a href="/" class="sidebar-link"><i class="fas fa-globe"></i> View Website</a>
+    </nav>
+    <div class="sidebar-footer"><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Staff <span>Management</span></h1>
+      <div style="display:flex;gap:10px;">
+        <button onclick="document.getElementById('add-modal').classList.add('open')" class="btn btn--gold" style="font-size:12px;">
+          <i class="fas fa-user-plus" style="margin-right:6px;"></i>Add Staff
+        </button>
+        <div class="admin-badge"><div class="admin-avatar">A</div>Administrator</div>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div id="flash-msg" class="flash"><i class="fas fa-check-circle" style="margin-right:8px;"></i>{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Staff Table -->
+    <div class="admin-panel">
+      <h3>All Staff <span>{{ staff_list|length }} members</span></h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Permissions</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% if staff_list %}
+          {% for s in staff_list %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td class="name">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:30px;height:30px;border-radius:50%;background:var(--gold-dim);border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold);font-weight:700;">
+                  {{ s.name[0].upper() }}
+                </div>
+                {{ s.name }}
+              </div>
+            </td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.phone or '—' }}</td>
+            <td>
+              <span class="badge badge--{% if s.role=='manager' %}new{% else %}gold{% endif %}">
+                {{ s.role|capitalize }}
+              </span>
+            </td>
+            <td style="font-size:11px;color:var(--muted);">
+              {% for perm in (s.permissions or '').split(',') if perm %}
+              <span style="background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:2px 6px;margin:2px;display:inline-block;">{{ perm }}</span>
+              {% endfor %}
+            </td>
+            <td><span class="badge badge--{% if s.is_active %}new{% else %}red{% endif %}">{{ 'Active' if s.is_active else 'Inactive' }}</span></td>
+            <td>
+              <button onclick="openEditModal({{ s.id }}, '{{ s.name|e }}', '{{ s.phone or '' }}', '{{ s.role }}', '{{ s.permissions or '' }}')"
+                class="icon-btn" title="Edit"><i class="fas fa-edit"></i></button>
+              <form action="/admin/staff/{{ s.id }}/toggle" method="POST" style="display:inline;">
+                <button type="submit" class="icon-btn" style="margin-left:4px;" title="{{ 'Deactivate' if s.is_active else 'Activate' }}">
+                  <i class="fas fa-{% if s.is_active %}pause{% else %}play{% endif %}"></i>
+                </button>
+              </form>
+              <form action="/admin/staff/{{ s.id }}/delete" method="POST" style="display:inline;" onsubmit="return confirm('Delete this staff member?')">
+                <button type="submit" class="icon-btn" style="margin-left:4px;" title="Delete"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted);">No staff added yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Info card -->
+    <div class="admin-panel" style="background:var(--gold-dim);border-color:rgba(201,168,76,.2);">
+      <h3 style="color:var(--gold);">Staff Portal Access</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;">
+        Staff members can log in at <a href="/staff/login" style="color:var(--gold);">/staff/login</a> using their email and password.
+        Permissions control what each staff member can access:
+        <strong style="color:var(--text);">orders</strong> — manage product orders,
+        <strong style="color:var(--text);">bookings</strong> — manage session bookings,
+        <strong style="color:var(--text);">messages</strong> — view contact messages,
+        <strong style="color:var(--text);">billing</strong> — create bills for walk-in customers.
+      </p>
+    </div>
+  </main>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h3 style="margin:0;">Add Staff Member</h3>
+      <button onclick="document.getElementById('add-modal').classList.remove('open')"
+        style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <form action="/admin/staff/add" method="POST">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Full Name *</label>
+          <input type="text" name="name" placeholder="Staff name" required>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Phone</label>
+          <input type="text" name="phone" placeholder="+91 00000 00000">
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:16px;">
+        <label>Email *</label>
+        <input type="email" name="email" placeholder="staff@example.com" required>
+      </div>
+      <div class="form-field">
+        <label>Password *</label>
+        <input type="password" name="password" placeholder="Min. 6 characters" required>
+      </div>
+      <div class="form-field">
+        <label>Role</label>
+        <select name="role" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;outline:none;">
+          <option value="staff">Staff</option>
+          <option value="manager">Manager</option>
+          <option value="cashier">Cashier</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Permissions</label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;">
+          <label class="perm-check"><input type="checkbox" name="permissions" value="orders" checked> Orders</label>
+          <label class="perm-check"><input type="checkbox" name="permissions" value="bookings" checked> Bookings</label>
+          <label class="perm-check"><input type="checkbox" name="permissions" value="messages" checked> Messages</label>
+          <label class="perm-check"><input type="checkbox" name="permissions" value="billing" checked> Billing</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button type="submit" class="form-submit" style="margin:0;">Add Staff Member</button>
+        <button type="button" onclick="document.getElementById('add-modal').classList.remove('open')"
+          class="btn btn--outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h3 style="margin:0;">Edit Staff Member</h3>
+      <button onclick="document.getElementById('edit-modal').classList.remove('open')"
+        style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <form id="edit-form" method="POST">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Full Name *</label>
+          <input type="text" name="name" id="edit-name" required>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Phone</label>
+          <input type="text" name="phone" id="edit-phone">
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:16px;">
+        <label>Role</label>
+        <select name="role" id="edit-role" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;outline:none;">
+          <option value="staff">Staff</option>
+          <option value="manager">Manager</option>
+          <option value="cashier">Cashier</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Permissions</label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;">
+          <label class="perm-check"><input type="checkbox" name="permissions" value="orders" id="ep-orders"> Orders</label>
+          <label class="perm-check"><input type="checkbox" name="permissions" value="bookings" id="ep-bookings"> Bookings</label>
+          <label class="perm-check"><input type="checkbox" name="permissions" value="messages" id="ep-messages"> Messages</label>
+          <label class="perm-check"><input type="checkbox" name="permissions" value="billing" id="ep-billing"> Billing</label>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>New Password <span style="color:var(--muted);font-size:10px;">(leave blank to keep current)</span></label>
+        <input type="password" name="password" placeholder="Leave blank to keep unchanged">
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button type="submit" class="form-submit" style="margin:0;">Save Changes</button>
+        <button type="button" onclick="document.getElementById('edit-modal').classList.remove('open')"
+          class="btn btn--outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openEditModal(id, name, phone, role, permissions) {
+  document.getElementById('edit-name').value = name;
+  document.getElementById('edit-phone').value = phone;
+  document.getElementById('edit-role').value = role;
+  document.getElementById('edit-form').action = '/admin/staff/' + id + '/edit';
+  const perms = permissions.split(',');
+  ['orders','bookings','messages','billing'].forEach(p => {
+    document.getElementById('ep-' + p).checked = perms.includes(p);
+  });
+  document.getElementById('edit-modal').classList.add('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+// Flash auto-hide
+(function(){
+  const f = document.getElementById('flash-msg');
+  if(!f) return;
+  setTimeout(()=>f.classList.add('show'),100);
+  setTimeout(()=>{f.classList.remove('show');setTimeout(()=>f.remove(),400);},4000);
+})();
+</script>
+</body>
+</html>

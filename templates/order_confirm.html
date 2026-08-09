@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — Royal Roz Studios{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:80px 24px;">
+  <div style="text-align:center;max-width:560px;">
+    <div style="width:80px;height:80px;background:rgba(34,197,94,.1);border:2px solid rgba(34,197,94,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:32px;color:#22c55e;">
+      <i class="fas fa-check"></i>
+    </div>
+    <p class="label" style="margin-bottom:12px;">Order Placed</p>
+    <h1 style="font-family:var(--display);font-size:42px;color:#fff;margin-bottom:12px;">Thank You, <em style="color:var(--gold);">{{ order.name.split()[0] }}!</em></h1>
+    <p style="color:var(--muted);margin-bottom:32px;line-height:1.8;">Your order <strong style="color:var(--gold);">#{{ order.id }}</strong> has been placed successfully. We'll process it and deliver within 5–7 business days. A confirmation will be sent to <strong style="color:var(--text);">{{ order.email }}</strong>.</p>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:32px;text-align:left;">
+      <h3 style="font-size:14px;color:#fff;margin-bottom:16px;">Order Details</h3>
+      {% for item in items %}
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);">
+        <span>{{ item.name }} × {{ item.qty }}</span>
+        <span>₹{{ '{:,.0f}'.format(item.price * item.qty) }}</span>
+      </div>
+      {% endfor %}
+      <div style="display:flex;justify-content:space-between;padding:12px 0;font-weight:700;color:#fff;">
+        <span>Total Paid</span><span style="color:var(--gold);">₹{{ '{:,.0f}'.format(order.total) }}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+        Payment: {{ order.payment_method.replace('_',' ').title() }} &nbsp;|&nbsp;
+        Deliver to: {{ order.city }}, {{ order.pincode }}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="/products" class="btn btn--gold">Continue Shopping</a>
+      <a href="/" class="btn btn--outline">Back to Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

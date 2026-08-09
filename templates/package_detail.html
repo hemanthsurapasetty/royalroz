@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ name|capitalize }} Package — Royal Roz Studios{% endblock %}
+{% block content %}
+
+<div class="pkg-detail-wrap">
+  <div style="margin-bottom:12px;">
+    <a href="/services" style="font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;">
+      <i class="fas fa-arrow-left"></i> Back to Services
+    </a>
+  </div>
+
+  <div class="pkg-detail-inner">
+    <div class="pkg-detail-imgs">
+      <img src="/static/slide1.jpg" alt="Package sample" style="border-radius:10px;">
+      <img src="/static/slide2.jpg" alt="Package sample" style="border-radius:10px;">
+    </div>
+
+    <div class="pkg-detail-info">
+      <p class="label">{{ name|capitalize }} Package</p>
+      <h2 style="font-family:var(--display);font-size:38px;color:#fff;margin:8px 0 4px;">Everything You<br><em>Need &amp; More</em></h2>
+      <div class="pkg-detail-price">₹ 50,000</div>
+
+      <ul class="pkg-detail-features">
+        <li><i class="fas fa-check-circle"></i>Full day coverage (8 hours)</li>
+        <li><i class="fas fa-check-circle"></i>Drone aerial photography</li>
+        <li><i class="fas fa-check-circle"></i>Candid &amp; portrait sessions</li>
+        <li><i class="fas fa-check-circle"></i>Cinematic highlight video</li>
+        <li><i class="fas fa-check-circle"></i>Premium leather album</li>
+        <li><i class="fas fa-check-circle"></i>500+ edited photographs</li>
+        <li><i class="fas fa-check-circle"></i>Private online gallery</li>
+        <li><i class="fas fa-check-circle"></i>2-week delivery</li>
+      </ul>
+
+      <div class="pkg-actions">
+        <a href="/contact" class="btn btn--gold">Book Now</a>
+        <a href="/contact" class="btn btn--outline">Request Call</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

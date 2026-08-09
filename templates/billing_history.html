@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bill History — Royal Roz Studios</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  {% include '_staff_sidebar.html' %}
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Bill <span>History</span></h1>
+      <div style="display:flex;gap:10px;">
+        <a href="/staff/billing" class="btn btn--gold" style="font-size:12px;">
+          <i class="fas fa-plus" style="margin-right:6px;"></i>New Bill
+        </a>
+        <div class="admin-badge"><div class="admin-avatar">{{ session.get('staff_name','S')[0].upper() }}</div>{{ session.get('staff_name','Staff') }}</div>
+      </div>
+    </div>
+
+    <!-- Search filter -->
+    <div class="admin-panel" style="padding:16px 24px;">
+      <input type="text" id="search-bills" placeholder="Search by customer, bill number..." oninput="filterBills(this.value)"
+        style="width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;outline:none;">
+    </div>
+
+    <div class="admin-panel">
+      <h3>All Bills <span>{{ bills|length }} total</span></h3>
+      <table class="data-table" id="bills-table">
+        <thead>
+          <tr>
+            <th>Bill #</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total</th><th>Payment</th><th>Date</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if bills %}
+          {% for b in bills %}
+          <tr class="bill-row">
+            <td style="color:var(--gold);font-weight:600;">{{ b.bill_number }}</td>
+            <td class="name">{{ b.customer_name }}</td>
+            <td>{{ b.customer_phone or '—' }}</td>
+            <td style="font-size:12px;color:var(--muted);">{{ b.item_count }} items</td>
+            <td style="color:var(--gold);font-weight:600;">₹{{ '{:,.0f}'.format(b.total) }}</td>
+            <td><span class="badge badge--new">{{ b.payment_method|title }}</span></td>
+            <td style="font-size:12px;">{{ b.created_at[:16] if b.created_at else '—' }}</td>
+            <td>
+              <a href="/staff/billing/bill/{{ b.id }}" class="btn btn--ghost" style="font-size:11px;padding:5px 12px;">
+                <i class="fas fa-eye"></i>
+              </a>
+              {% if b.customer_phone %}
+              <a href="/staff/billing/bill/{{ b.id }}/whatsapp" target="_blank"
+                style="display:inline-flex;align-items:center;gap:4px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.3);color:#25d366;padding:5px 10px;border-radius:4px;font-size:11px;font-weight:600;margin-left:4px;">
+                <i class="fab fa-whatsapp"></i>
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted);">No bills yet. <a href="/staff/billing" style="color:var(--gold);">Create one →</a></td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script>
+function filterBills(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('.bill-row').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages — Royal Roz Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand"><div class="wordmark"><span>ROYAL ROZ</span></div><div class="tag">Admin Panel</div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-group-label">Main</div>
+      <a href="/admin" class="sidebar-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="/admin/messages" class="sidebar-link active"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="/admin/bookings" class="sidebar-link"><i class="fas fa-calendar"></i> Bookings</a>
+      <a href="/admin/orders" class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <div class="sidebar-group-label">Content</div>
+      <a href="/admin/gallery" class="sidebar-link"><i class="fas fa-images"></i> Gallery</a>
+      <a href="/services" class="sidebar-link"><i class="fas fa-camera"></i> Services</a>
+      <a href="/products" class="sidebar-link"><i class="fas fa-box"></i> Products</a>
+      <div class="sidebar-group-label">System</div>
+      <a href="/" class="sidebar-link"><i class="fas fa-globe"></i> View Website</a>
+    </nav>
+    <div class="sidebar-footer"><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Contact <span>Messages</span></h1>
+      <div class="admin-badge"><div class="admin-avatar">A</div>Administrator</div>
+    </div>
+    <div class="admin-panel">
+      <h3>All Messages <span>{{ messages|length }} total</span></h3>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Message</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% if messages %}
+          {% for m in messages %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td class="name">{{ m.name }}</td>
+            <td>{{ m.email }}</td>
+            <td>{{ m.phone or '—' }}</td>
+            <td class="msg-cell" title="{{ m.message }}">{{ m.message }}</td>
+            <td>{{ m.created_at[:16] if m.created_at else '—' }}</td>
+            <td><span class="badge badge--{% if m.status == 'new' %}new{% else %}gold{% endif %}">{{ m.status|capitalize }}</span></td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted);">No messages yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

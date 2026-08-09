@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bookings — Royal Roz Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand"><div class="wordmark"><span>ROYAL ROZ</span></div><div class="tag">Admin Panel</div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-group-label">Main</div>
+      <a href="/admin" class="sidebar-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="/admin/messages" class="sidebar-link"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="/admin/bookings" class="sidebar-link active"><i class="fas fa-calendar"></i> Bookings</a>
+      <a href="/admin/orders" class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <div class="sidebar-group-label">Content</div>
+      <a href="/admin/gallery" class="sidebar-link"><i class="fas fa-images"></i> Gallery</a>
+      <div class="sidebar-group-label">System</div>
+      <a href="/" class="sidebar-link"><i class="fas fa-globe"></i> View Website</a>
+    </nav>
+    <div class="sidebar-footer"><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Session <span>Bookings</span></h1>
+      <div class="admin-badge"><div class="admin-avatar">A</div>Administrator</div>
+    </div>
+    <div class="admin-panel">
+      <h3>All Bookings <span>{{ bookings|length }} total</span></h3>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Client</th><th>Email</th><th>Service</th><th>Package</th><th>Event Date</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% if bookings %}
+          {% for b in bookings %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td class="name">{{ b.name }}</td>
+            <td>{{ b.email }}</td>
+            <td>{{ b.service|capitalize }}</td>
+            <td>{{ b.package_name }}</td>
+            <td>{{ b.event_date }}</td>
+            <td style="color:var(--gold);">{% if b.amount %}₹{{ '{:,.0f}'.format(b.amount) }}{% else %}—{% endif %}</td>
+            <td>
+              <span class="badge badge--{% if b.status=='confirmed' %}new{% elif b.status=='cancelled' %}red{% else %}gold{% endif %}">
+                {{ b.status|capitalize }}
+              </span>
+            </td>
+            <td>
+              <form action="/admin/bookings/{{ b.id }}/status" method="POST" style="display:inline;">
+                <select name="status" onchange="this.form.submit()" style="background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:4px 8px;border-radius:4px;font-size:12px;">
+                  {% for s in ['pending','confirmed','completed','cancelled'] %}
+                  <option value="{{ s }}" {% if b.status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="9" style="text-align:center;padding:32px;color:var(--muted);">No bookings yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

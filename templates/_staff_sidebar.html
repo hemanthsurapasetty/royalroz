@@ -1,0 +1,44 @@
+<!-- Staff Sidebar — included in all staff pages -->
+<aside class="admin-sidebar">
+  <div class="sidebar-brand">
+    <div class="wordmark"><span>ROYAL ROZ</span></div>
+    <div class="tag">Staff Portal</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-group-label">Dashboard</div>
+    <a href="/staff" class="sidebar-link {% if request.path == '/staff' %}active{% endif %}">
+      <i class="fas fa-th-large"></i> Overview
+    </a>
+    {% if 'orders' in perms or session.get('admin_logged_in') %}
+    <a href="/staff/orders" class="sidebar-link {% if '/staff/orders' in request.path %}active{% endif %}">
+      <i class="fas fa-shopping-bag"></i> Orders
+    </a>
+    {% endif %}
+    {% if 'bookings' in perms or session.get('admin_logged_in') %}
+    <a href="/staff/bookings" class="sidebar-link {% if '/staff/bookings' in request.path %}active{% endif %}">
+      <i class="fas fa-calendar"></i> Bookings
+    </a>
+    {% endif %}
+    {% if 'messages' in perms or session.get('admin_logged_in') %}
+    <a href="/staff/messages" class="sidebar-link {% if '/staff/messages' in request.path %}active{% endif %}">
+      <i class="fas fa-envelope"></i> Messages
+    </a>
+    {% endif %}
+    <div class="sidebar-group-label">Billing</div>
+    <a href="/staff/billing" class="sidebar-link {% if request.path == '/staff/billing' %}active{% endif %}">
+      <i class="fas fa-receipt"></i> Create Bill
+    </a>
+    <a href="/staff/billing/history" class="sidebar-link {% if '/billing/history' in request.path %}active{% endif %}">
+      <i class="fas fa-history"></i> Bill History
+    </a>
+    <div class="sidebar-group-label">System</div>
+    <a href="/" class="sidebar-link"><i class="fas fa-globe"></i> View Website</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:11px;color:var(--muted);padding:0 0 8px;">
+      <i class="fas fa-user-circle" style="margin-right:6px;color:var(--gold);"></i>
+      {{ session.get('staff_name','Staff') }}
+    </div>
+    <a href="/staff/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+</aside>

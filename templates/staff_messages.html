@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages — Royal Roz Staff</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  {% include '_staff_sidebar.html' %}
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Contact <span>Messages</span></h1>
+      <div class="admin-badge"><div class="admin-avatar">{{ session.get('staff_name','S')[0].upper() }}</div>{{ session.get('staff_name','Staff') }}</div>
+    </div>
+    <div class="admin-panel">
+      <h3>All Messages <span>{{ messages|length }} total</span></h3>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Message</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% if messages %}
+          {% for m in messages %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td class="name">{{ m.name }}</td>
+            <td>{{ m.email }}</td>
+            <td>{{ m.phone or '—' }}</td>
+            <td class="msg-cell" title="{{ m.message }}">{{ m.message }}</td>
+            <td>{{ m.created_at[:16] if m.created_at else '—' }}</td>
+            <td><span class="badge badge--{% if m.status == 'new' %}new{% else %}gold{% endif %}">{{ m.status|capitalize }}</span></td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted);">No messages yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

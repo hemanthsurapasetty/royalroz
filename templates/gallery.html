@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Gallery — Royal Roz Studios{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <p class="label">Our Work</p>
+  <h1 class="heading">Photo <em>Gallery</em></h1>
+  <p class="sub-text">A curated collection of our finest work across weddings, events, and portraits.</p>
+</div>
+
+<section class="section">
+  <div class="section__inner">
+    <!-- Filter Tabs -->
+    <div class="gallery-filters">
+      {% for cat, label in [('all','All Work'),('wedding','Weddings'),('events','Events'),('portraits','Portraits')] %}
+      <a href="/gallery?category={{ cat }}"
+         class="gallery-filter-btn {% if active_cat == cat %}active{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if photos %}
+    <div class="gallery-grid">
+      {% for photo in photos %}
+      <div class="gallery-item" onclick="openLightbox('{{ photo.image_url }}', '{{ photo.title or photo.category }}')">
+        <div class="gallery-img" style="background-image:url('{{ photo.image_url }}');"></div>
+        <div class="gallery-overlay">
+          <i class="fas fa-expand-alt"></i>
+          {% if photo.title %}<span>{{ photo.title }}</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:80px;color:var(--muted);">
+      <i class="fas fa-images" style="font-size:48px;margin-bottom:16px;display:block;opacity:.3;"></i>
+      No photos in this category yet.
+    </div>
+    {% endif %}
+
+    <div style="text-align:center;margin-top:56px;">
+      <p style="color:var(--muted);margin-bottom:16px;">Love what you see? Let's create your story.</p>
+      <a href="/book" class="btn btn--gold">Book a Session</a>
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;align-items:center;justify-content:center;cursor:zoom-out;">
+  <button onclick="closeLightbox()" style="position:absolute;top:24px;right:32px;background:none;border:none;color:#fff;font-size:28px;cursor:pointer;"><i class="fas fa-times"></i></button>
+  <img id="lightbox-img" src="" alt="" style="max-width:90vw;max-height:88vh;border-radius:8px;object-fit:contain;">
+  <div id="lightbox-caption" style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.7);font-size:14px;letter-spacing:1px;"></div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function openLightbox(src, caption) {
+  const lb = document.getElementById('lightbox');
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox-caption').textContent = caption;
+  lb.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeLightbox(); });
+</script>
+{% endblock %}

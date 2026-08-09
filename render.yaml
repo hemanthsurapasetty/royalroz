@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: royalroz
+    env: python
+    plan: free              # $0/month. Data now lives in Supabase, not on
+                             # Render's local disk, so the free tier's
+                             # ephemeral filesystem and spin-down no longer
+                             # risk losing anything — worst case is a
+                             # ~30-60s cold start after 15 min of no traffic.
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false          # paste your Supabase connection string here
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: FLASK_DEBUG
+        value: "0"
