@@ -443,45 +443,285 @@ ul   { list-style: none; }
 .popup.show { opacity: 1; transform: translateX(-50%) scale(1); }
 .popup.success { border-left: 3px solid #22c55e; }
 .popup.error   { border-left: 3px solid #ef4444; color: #ef4444; }
-
 /* ── LOGIN PAGE ─────────────────────────────────────────── */
+
 .login-page {
-  min-height: 100vh; background: var(--bg); display: grid;
+  min-height: 100svh;
+  width: 100%;
+  background: var(--bg);
+  display: grid;
   grid-template-columns: 1fr 1fr;
+  overflow: hidden;
 }
+
+/* ── LEFT VISUAL ────────────────────────────────────────── */
+
 .login-visual {
-  position: relative; background: url('/static/wedding.jpg') center/cover;
+  position: relative;
+  min-height: 100svh;
+  background: url('/static/wedding.jpg') center center / cover no-repeat;
+  overflow: hidden;
 }
+
 .login-visual::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(135deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.4) 100%);
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, .72) 0%,
+    rgba(0, 0, 0, .38) 100%
+  );
 }
+
 .login-visual__content {
-  position: absolute; bottom: 60px; left: 48px; right: 48px; z-index: 2;
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 45px;
+  z-index: 2;
 }
+
 .login-visual__content h2 {
-  font-family: var(--display); font-size: 38px; font-weight: 300; color: #fff; line-height: 1.2; margin-bottom: var(--s3);
+  font-family: var(--display);
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 300;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: var(--s3);
 }
-.login-visual__content h2 em { font-style: normal; color: var(--gold); }
-.login-visual__content p { color: rgba(255,255,255,.6); font-size: 14px; }
+
+.login-visual__content h2 em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+.login-visual__content p {
+  color: rgba(255, 255, 255, .6);
+  font-size: 14px;
+}
+
+/* ── LOGIN FORM PANEL ──────────────────────────────────── */
+
 .login-form-panel {
-  display: flex; flex-direction: column; justify-content: center;
-  padding: 80px 72px; background: var(--bg-2);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px clamp(32px, 5vw, 72px);
+  background: var(--bg-2);
+  box-sizing: border-box;
+  overflow-y: auto;
 }
-.login-brand { margin-bottom: var(--s7); }
-.login-brand .wordmark { font-family: normal; font-size: 22px;line-height: 1.1; font-weight: 800px;color: #fff; letter-spacing: 2.4px; }
-.login-brand .wordmark span { color: var(--gold); }
-.login-brand .tagline { font-size: 10px; letter-spacing: 3px; color: var(--muted); margin-top: 3px; text-transform: uppercase; }
-.login-form-panel h2 { font-family: var(--display); font-size: 34px; color: #fff; margin-bottom: 4px; }
-.login-form-panel .sub { color: var(--muted); font-size: 14px; margin-bottom: var(--s7); }
-.input-group { position: relative; }
-.input-group i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
-.input-group input { padding-left: 42px; }
-.form-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s6); }
-.form-row label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
-.form-row a { font-size: 13px; color: var(--gold); }
-.login-back { text-align: center; margin-top: var(--s5); font-size: 13px; color: var(--muted); }
-.login-back a { color: var(--gold); }
+
+/* ── BRAND ──────────────────────────────────────────────── */
+
+.login-brand {
+  margin-bottom: 28px;
+}
+
+.login-brand .wordmark {
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 2.4px;
+}
+
+.login-brand .wordmark span {
+  color: var(--gold);
+}
+
+.login-brand .tagline {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+
+/* ── HEADING ────────────────────────────────────────────── */
+
+.login-form-panel h2 {
+  font-family: var(--display);
+  font-size: clamp(30px, 3vw, 34px);
+  color: #fff;
+  margin-bottom: 5px;
+  line-height: 1.15;
+}
+
+.login-form-panel .sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+/* ── INPUTS ─────────────────────────────────────────────── */
+
+.input-group {
+  position: relative;
+}
+
+.input-group i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.input-group input {
+  padding-left: 42px;
+}
+
+/* ── FORM ROW ───────────────────────────────────────────── */
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.form-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.form-row a {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+/* ── BACK / SIGNUP ──────────────────────────────────────── */
+
+.login-back {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.login-back a {
+  color: var(--gold);
+}
+
+/* ── TABLET ─────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 42% 58%;
+  }
+
+  .login-visual__content {
+    left: 30px;
+    right: 30px;
+    bottom: 35px;
+  }
+
+  .login-form-panel {
+    padding: 35px;
+  }
+}
+
+/* ── MOBILE ─────────────────────────────────────────────── */
+
+@media (max-width: 700px) {
+
+  .login-page {
+    display: block;
+    min-height: 100svh;
+    overflow-y: auto;
+  }
+
+  /* Small visual header instead of a huge side image */
+  .login-visual {
+    width: 100%;
+    height: 150px;
+    min-height: 150px;
+  }
+
+  .login-visual__content {
+    left: 22px;
+    right: 22px;
+    bottom: 18px;
+  }
+
+  .login-visual__content h2 {
+    font-size: 25px;
+    margin-bottom: 4px;
+  }
+
+  .login-visual__content p {
+    font-size: 11px;
+  }
+
+  .login-form-panel {
+    width: 100%;
+    min-height: auto;
+    padding: 28px 22px 40px;
+    overflow: visible;
+  }
+
+  .login-brand {
+    margin-bottom: 22px;
+  }
+
+  .login-brand .wordmark {
+    font-size: 19px;
+  }
+
+  .login-form-panel h2 {
+    font-size: 30px;
+  }
+
+  .login-form-panel .sub {
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .form-row {
+    margin-bottom: 16px;
+  }
+}
+
+/* ── SMALL PHONES ───────────────────────────────────────── */
+
+@media (max-width: 400px) {
+
+  .login-visual {
+    height: 125px;
+    min-height: 125px;
+  }
+
+  .login-form-panel {
+    padding: 24px 18px 32px;
+  }
+
+  .login-brand {
+    margin-bottom: 18px;
+  }
+
+  .login-form-panel h2 {
+    font-size: 27px;
+  }
+
+  .login-form-panel .sub {
+    margin-bottom: 17px;
+  }
+
+  .form-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
 
 /* ── ADMIN DASHBOARD ────────────────────────────────────── */
 .admin-layout { display: flex; min-height: 100vh; background: var(--bg); }
