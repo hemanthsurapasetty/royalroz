@@ -488,13 +488,13 @@ ul   { list-style: none; }
 .admin-sidebar {
   width: 220px; flex-shrink: 0; background: var(--bg-2);
   border-right: 1px solid var(--border); display: flex; flex-direction: column;
-  position: fixed; height: 100vh; top: 0; left: 0; z-index: 100;
+  position: fixed; height: 100vh; top: 0; left: 0; z-index: 100;overflow: hidden;
 }
 .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid var(--border); }
 .sidebar-brand .wordmark { font-family: var(--display); font-size: 16px; color: #fff; }
 .sidebar-brand .wordmark span { color: var(--gold); }
 .sidebar-brand .tag { font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
-.sidebar-nav { flex: 1; padding: 20px 0; }
+.sidebar-nav { flex: 1; min-height: 0; padding: 20px 0; overflow-y: auto; }
 .sidebar-group-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); padding: 16px 20px 6px; }
 .sidebar-link {
   display: flex; align-items: center; gap: 10px; padding: 10px 20px;
