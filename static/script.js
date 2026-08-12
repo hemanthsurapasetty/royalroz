@@ -10,6 +10,16 @@ function toggleMenu() {
   document.querySelector('.mobile-nav')?.classList.toggle('open');
 }
 
+// Keep the menu open for interactions inside it, but dismiss it when the user
+// taps anywhere else on the current page. The toggle is excluded so its normal
+// open/close behavior remains unchanged.
+document.addEventListener('click', event => {
+  const menu = document.querySelector('.mobile-nav');
+  const toggle = document.querySelector('.nav-toggle');
+  if (!menu?.classList.contains('open') || menu.contains(event.target) || toggle?.contains(event.target)) return;
+  menu.classList.remove('open');
+});
+
 /* ── HERO SLIDER ─── */
 (function() {
   const slides = document.querySelectorAll('.hero-slide');

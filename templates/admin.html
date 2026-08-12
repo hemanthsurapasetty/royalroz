@@ -6,7 +6,7 @@
 <title>Admin Dashboard — Royal Roz Studios</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='admin-mobile-2') }}">
 </head>
 <body>
 <div class="admin-layout">
@@ -76,7 +76,7 @@
     </div>
 
     <!-- Secondary Stats -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+    <div class="admin-secondary-cards">
       <div class="admin-card" style="flex-direction:column;align-items:flex-start;gap:6px;">
         <div style="display:flex;align-items:center;gap:10px;width:100%;">
           <div class="admin-card__icon blue" style="width:36px;height:36px;font-size:14px;flex-shrink:0;"><i class="fas fa-users"></i></div>
@@ -108,19 +108,19 @@
     </div>
 
     <!-- Tables Row -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="admin-dashboard-tables">
       <div class="admin-panel">
         <h3>Recent Bookings <span>{{ stats.pending_bookings }} pending</span></h3>
-        <table class="data-table">
+        <table class="data-table dashboard-data-table">
           <thead><tr><th>Client</th><th>Service</th><th>Date</th><th>Status</th></tr></thead>
           <tbody>
             {% if recent_bookings %}
             {% for b in recent_bookings %}
             <tr>
-              <td class="name">{{ b.name }}</td>
-              <td>{{ b.service|capitalize }} – {{ b.package_name }}</td>
-              <td>{{ b.event_date }}</td>
-              <td>
+              <td class="name" data-label="Client">{{ b.name }}</td>
+              <td data-label="Service">{{ b.service|capitalize }} – {{ b.package_name }}</td>
+              <td data-label="Event date">{{ b.event_date }}</td>
+              <td data-label="Status">
                 <span class="badge badge--{% if b.status=='confirmed' %}new{% elif b.status=='pending' %}gold{% else %}new{% endif %}">
                   {{ b.status|capitalize }}
                 </span>
@@ -137,16 +137,16 @@
 
       <div class="admin-panel">
         <h3>Recent Orders <span>{{ stats.pending_orders }} pending</span></h3>
-        <table class="data-table">
+        <table class="data-table dashboard-data-table">
           <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
           <tbody>
             {% if recent_orders %}
             {% for o in recent_orders %}
             <tr>
-              <td>#{{ o.id }}</td>
-              <td class="name">{{ o.name }}</td>
-              <td style="color:var(--gold);">₹{{ '{:,.0f}'.format(o.total) }}</td>
-              <td><span class="badge badge--{% if o.status=='delivered' %}new{% else %}gold{% endif %}">{{ o.status|capitalize }}</span></td>
+              <td data-label="Order">#{{ o.id }}</td>
+              <td class="name" data-label="Customer">{{ o.name }}</td>
+              <td data-label="Total" style="color:var(--gold);">₹{{ '{:,.0f}'.format(o.total) }}</td>
+              <td data-label="Status"><span class="badge badge--{% if o.status=='delivered' %}new{% else %}gold{% endif %}">{{ o.status|capitalize }}</span></td>
             </tr>
             {% endfor %}
             {% else %}
